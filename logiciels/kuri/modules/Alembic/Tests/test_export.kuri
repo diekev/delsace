@@ -231,7 +231,13 @@ principale :: fonc ()
 
     // crée_test_visibilité_animée("/tmp/visibility-animated.abc");
 
-    crée_test_empty_samples("/tmp/empty-samples.abc");
+    // crée_test_empty_samples("/tmp/empty-samples.abc");
+
+    // crée_test_point_attribute_utf8("/tmp/long-utf8.abc", "string", 1);
+    // crée_test_point_attribute_utf8("/tmp/long-utf8-out-of-bounds.abc", "string", 2);
+    // crée_test_point_attribute_utf8("/tmp/redefined-string-attr.abc", "radius", 1);
+
+    crée_test_attributs_points_animés("/tmp/points-animated-attribute.abc");
 }
 
 crée_test_mauvaise_géométrie_maillage :: fonc ()
@@ -1436,6 +1442,141 @@ crée_test_empty_samples :: fonc (chemin: chaine)
         set_v_knot(sample, v_knot);
 
         set(schema, sample);
+    }
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Point attributes
+ * \{ */
+
+donne_chaine_pour_attribut_utf8 :: fonc () -> chaine
+{
+    chn := "おはよう (^_^) ";
+
+    enchaineuse: Enchaineuse;
+    initialise_enchaineuse(*enchaineuse);
+
+    taille: z64 = 256;
+    répétitions := 0;
+    tantque taille > 0 {
+        ajoute_au_tampon(*enchaineuse, chn);
+        taille -= chn.taille;
+        répétitions += 1;
+    }
+
+    résultat := chaine_depuis_enchaineuse(*enchaineuse);
+    retourne résultat;
+}
+
+crée_test_point_attribute_utf8 :: fonc (chemin: chaine, attr_name: chaine, num_values: n64)
+{
+    metadata: Abc_Output_Archive_Metadata;
+    metadata.application_name = "Jorjala";
+    metadata.fps = 24.0;
+
+    archive := abc_output_archive_create(chemin, *metadata);
+    diffère destroy(archive);
+
+    ts_défaut := default_time_sampling(archive);
+
+    racine := get_top(archive);
+
+    matrice_objet_point := crée_xform_neutre_pour_objet(racine, "PointCloud", ts_défaut);
+    points := abc_output_points_create(matrice_objet_point, "PointCloudShape", ts_défaut);
+    schema := get_schema(points);
+
+    point_sample := sample_create(schema);
+    diffère destroy(point_sample);
+
+    positions := [Vec3(0.0, 0.0, 0.0)];
+    set_positions(point_sample, positions);
+
+    ids := n64.[0];
+    set_ids(point_sample, ids);
+
+    set(schema, point_sample);
+
+    chn := donne_chaine_pour_attribut_utf8();
+
+    valeurs: [..]chaine;
+    diffère déloge(*valeurs);
+
+    si num_values == 1 {
+        tableau_ajoute(*valeurs, chn);
+    }
+    sinon si num_values > 1 {
+        tableau_ajoute(*valeurs, "おはよう (^_^) ");
+        pour num_values - 1 {
+            tableau_ajoute(*valeurs, chn);
+        }
+    }
+
+    arb_geom_params := get_arb_geom_params(schema);
+    geom_param := abc_output_string_geom_param_create(arb_geom_params, attr_name, faux, Abc_Geometry_Scope.VERTEX, 1);
+
+    sample: Abc_Output_String_Geom_Param_Sample;
+    sample.scope = Abc_Geometry_Scope.VERTEX;
+    sample.values.values = valeurs.données;
+    sample.values.num_values = valeurs.taille comme n64;
+
+    sample_set(geom_param, *sample);
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Points: animated attributes, static points
+ * \{ */
+
+crée_test_attributs_points_animés :: fonc (chemin: chaine)
+{
+    metadata: Abc_Output_Archive_Metadata;
+    metadata.application_name = "Jorjala";
+    metadata.fps = 24.0;
+
+    archive := abc_output_archive_create(chemin, *metadata);
+    diffère destroy(archive);
+
+    ts_défaut := default_time_sampling(archive);
+
+    racine := get_top(archive);
+
+    matrice_objet_point := crée_xform_neutre_pour_objet(racine, "PointCloud", ts_défaut);
+    points := abc_output_points_create(matrice_objet_point, "PointCloudShape", ts_défaut);
+    schema := get_schema(points);
+
+    point_sample := sample_create(schema);
+    diffère destroy(point_sample);
+
+    positions := [Vec3(0.0, 0.0, 0.0)];
+    set_positions(point_sample, positions);
+
+    ids := n64.[0];
+    set_ids(point_sample, ids);
+
+    set(schema, point_sample);
+
+    arb_geom_params := get_arb_geom_params(schema);
+    geom_param := abc_output_float_geom_param_create(arb_geom_params, "attr", faux, Abc_Geometry_Scope.VERTEX, 1);
+
+    échantillons := [1.0 / metadata.fps];
+    temps_par_cycle := 1.0 / metadata.fps;
+    ts_animation := create_time_sampling(archive, échantillons, temps_par_cycle);
+    set_time_sampling(geom_param, ts_animation);
+
+    sample: Abc_Output_Float_Geom_Param_Sample;
+    sample.scope = Abc_Geometry_Scope.VERTEX;
+
+    values_per_time := [
+        [1.0], [2.0]
+    ];
+
+    pour 2 {
+        sample.values.values = values_per_time[it].données;
+        sample.values.num_values = values_per_time[it].taille comme n64;
+        sample_set(geom_param, *sample);
     }
 }
 
