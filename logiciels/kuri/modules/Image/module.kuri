@@ -652,7 +652,7 @@ liboiio_util :: #bibliothèque "OpenImageIO_Util";
 
 écris_image :: fonc (chemin: CheminFichier, image: NouvelleImage)
 {
-    output := OIIO_ImageOutput_create(chemin.chn, nul, nul);
+    output := OIIO_ImageOutput_create(chemin.chn, nul, "");
     saufsi output {
         imprimeln("Impossible de créer l'écrivain pour l'image '%'", chemin.chn);
         retourne;
