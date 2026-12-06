@@ -146,6 +146,8 @@ GestionnaireCommande :: struct {
     commande_modale: *Commande;
 }
 
+#ajoute_contexte gestionnaire_commande: *GestionnaireCommande;
+
 détruit_données_gestionnaire_commande :: fonc (gestionnaire: *GestionnaireCommande)
 {
     pour gestionnaire.groupes {
@@ -264,6 +266,12 @@ trouve_commande_pour_identifiant :: fonc (gestionnaire: *GestionnaireCommande, i
     retourne nul;
 }
 
+appele_commande_menu :: fonc (identifiant: chaine, métadonnée := "")
+{
+    ctx := contexte();
+    appele_commande_menu(ctx.gestionnaire_commande, identifiant, métadonnée);
+}
+
 appele_commande_menu :: fonc (gestionnaire: *GestionnaireCommande, identifiant: chaine, métadonnée := "")
 {
     commande := trouve_commande_pour_identifiant(gestionnaire, identifiant);
@@ -293,6 +301,12 @@ appele_commande_menu :: fonc (gestionnaire: *GestionnaireCommande, identifiant: 
     }
 
     retourne;
+}
+
+appele_commande :: fonc (type_éditrice: z32, souris: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne appele_commande(ctx.gestionnaire_commande, type_éditrice, souris);
 }
 
 appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z32, souris: Clic_Souris) -> bool
@@ -326,6 +340,12 @@ appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z3
     retourne vrai;
 }
 
+appele_commande :: fonc (type_éditrice: z32, raccourci: Raccourci_Clavier, souris: État_Souris) -> bool
+{
+    ctx := contexte();
+    retourne appele_commande(ctx.gestionnaire_commande, type_éditrice, raccourci, souris);
+}
+
 appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z32, raccourci: Raccourci_Clavier, souris: État_Souris) -> bool
 {
     commande := trouve_commande_pour_raccourci(gestionnaire, type_éditrice, raccourci);
@@ -356,6 +376,12 @@ appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z3
     retourne vrai;
 }
 
+ajourne_commande_modale :: fonc (souris: Clic_Souris, souris_prétransformée: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne ajourne_commande_modale(ctx.gestionnaire_commande, souris, souris_prétransformée);
+}
+
 ajourne_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Clic_Souris, souris_prétransformée: Clic_Souris) -> bool
 {
     commande := gestionnaire.commande_modale;
@@ -377,6 +403,12 @@ ajourne_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Cl
 
     gestionnaire.ctx_modal.souris = souris;
     retourne vrai;
+}
+
+achève_commande_modale :: fonc (souris: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne achève_commande_modale(ctx.gestionnaire_commande, souris);
 }
 
 achève_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Clic_Souris) -> bool
