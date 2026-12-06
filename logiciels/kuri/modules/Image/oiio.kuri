@@ -18,8 +18,7 @@ donne_extra_attribs :: fonc (spec: *OIIO_ImageSpec) -> []OIIO_ParamValue
 
 donne_nom :: fonc (param: *OIIO_ParamValue) -> chaine
 {
-    oiio_string := OIIO_ParamValue_name(param);
-    retourne chaine(oiio_string.characters, oiio_string.size comme z64);
+    retourne OIIO_ParamValue_name(param);
 }
 
 vers_kuri :: fonc (ustr: *OIIO_ustring) -> chaine
