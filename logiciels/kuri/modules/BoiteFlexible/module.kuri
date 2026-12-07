@@ -356,6 +356,11 @@ dispose_texte :: fonc (texte: chaine, config := ConfigurationTexte())
 
 dispose_texte :: fonc (texte: ChaineUTF32, config := ConfigurationTexte())
 {
+    dispose_texte(donne_chaine_statique(texte), config);
+}
+
+dispose_texte :: fonc (texte: Chaine_UTF32_Statique, config := ConfigurationTexte())
+{
     assert(__boite_courante != nul);
 
     boite := ajoute_texte(__boite_courante, nul, texte);
