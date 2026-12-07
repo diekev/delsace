@@ -256,6 +256,11 @@ dessine_texte :: fonc (peintre: *Peintre, fonte: *Fonte, texte: ChaineUTF16, rec
     peintre.rappel_dessine_texte_utf16(peintre, fonte, texte, rectangle, couleur, effets);
 }
 
+dessine_texte :: fonc (peintre: *Peintre, fonte: *Fonte, texte: ChaineUTF32, rectangle: RectanglePeintre, couleur: CouleurPeintre, effets : *EffetsTexte = nul) -> rien #enligne
+{
+    dessine_texte(peintre, fonte, donne_chaine_statique(texte), rectangle, couleur, effets);
+}
+
 dessine_texte :: fonc (peintre: *Peintre, fonte: *Fonte, texte: Chaine_UTF32_Statique, rectangle: RectanglePeintre, couleur: CouleurPeintre, effets : *EffetsTexte = nul) -> rien #enligne
 {
     peintre.rappel_dessine_texte_utf32(peintre, fonte, texte, rectangle, couleur, effets);

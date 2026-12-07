@@ -153,7 +153,7 @@ crée_bouton :: fonc (texte: chaine, sur_clic: fonc (bouton: *Bouton)) -> *Bouto
     // À FAIRE : fuite de mémoire
     texte_utf32 := crée_chaine_utf32(texte);
     résultat := loge(Bouton);
-    résultat.texte = donne_chaine_statique(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
     résultat.sur_clic = sur_clic;
     retourne résultat;
 }
@@ -202,7 +202,8 @@ crée_bouton_coche :: fonc (texte: chaine, données: *$T, sur_donne_coche: fonc 
 {
     résultat := loge(BoutonCoche);
     // À FAIRE : fuite de mémoire
-    résultat.texte = crée_chaine_utf32(texte);
+    texte_utf32 := crée_chaine_utf32(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
     résultat.données = données;
     résultat.sur_donne_coche = sur_donne_coche;
     résultat.sur_définis_coche = sur_définis_coche;
