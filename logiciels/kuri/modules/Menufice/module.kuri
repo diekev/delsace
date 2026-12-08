@@ -47,6 +47,12 @@ ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, text
     retourne résultat;
 }
 
+ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine, éléments: []Menu.Élément)
+{
+    menu := ajoute_menu(barre_de_menu, texte);
+    tableau_ajoute(*menu.éléments, ...éléments);
+}
+
 ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine) -> *Menu
 {
     résultat := loge(Menu);
