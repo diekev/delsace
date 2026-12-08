@@ -88,7 +88,12 @@ Menu :: struct {
 
 ajoute_bouton :: fonc (menu: *Menu, bouton: *Bouton)
 {
-    tableau_ajoute(*menu.éléments, Menu.Élément(bouton.texte, bouton));
+    tableau_ajoute(*menu.éléments, crée_élement_bouton(bouton));
+}
+
+crée_élement_bouton :: fonc (bouton: *Bouton) -> Menu.Élément
+{
+    retourne Menu.Élément(bouton.texte, bouton);
 }
 
 ajoute_bouton_coche :: fonc (menu: *Menu, bouton: *BoutonCoche)
@@ -101,7 +106,12 @@ ajoute_bouton_coche :: fonc (menu: *Menu, bouton: *BoutonCoche)
 
 ajoute_séparateur :: fonc (menu: *Menu)
 {
-    tableau_ajoute(*menu.éléments, Menu.Élément(Chaine_UTF32_Statique(), 0));
+    tableau_ajoute(*menu.éléments, crée_séparateur_menu());
+}
+
+crée_séparateur_menu :: fonc () -> Menu.Élément
+{
+    retourne Menu.Élément(Chaine_UTF32_Statique(), 0);
 }
 
 ajoute_menu :: fonc (menu: *Menu, sous_menu: *Menu)
