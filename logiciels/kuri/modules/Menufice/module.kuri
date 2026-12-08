@@ -24,6 +24,14 @@ ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, text
     retourne ajoute_menu(barre_de_menu, arène, donne_chaine_statique(texte_utf32));
 }
 
+ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: chaine, éléments: []Menu.Élément)
+{
+    menu := ajoute_menu(barre_de_menu, arène, texte);
+    pour éléments {
+        tableau_ajoute(*menu.éléments, it);
+    }
+}
+
 ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: Chaine_UTF32_Statique) -> *Menu
 {
     résultat := loge(arène, Menu);
