@@ -17,6 +17,13 @@ BarreDeMenu :: struct {
     menus: [..]*Menu;
 }
 
+crée_barre_de_menu :: fonc (arène: *Arène_Mémoire, menus: []*Menu) -> *BarreDeMenu
+{
+    résultat := loge(arène, BarreDeMenu);
+    tableau_ajoute(*résultat.menus, ...menus);
+    retourne résultat;
+}
+
 ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: chaine) -> *Menu
 {
     // À FAIRE : fuite de mémoire
@@ -92,6 +99,21 @@ Menu :: struct {
 
     /* Rectangle des éléments du menu. */
     rect: RectanglePosDim(r32);
+}
+
+crée_menu :: fonc (arène: *Arène_Mémoire, texte: chaine, éléments: []Menu.Élément) -> *Menu
+{
+    // À FAIRE : fuite de mémoire
+    texte_utf32 := crée_chaine_utf32(texte);
+    retourne crée_menu(arène, donne_chaine_statique(texte_utf32), éléments);
+}
+
+crée_menu :: fonc (arène: *Arène_Mémoire, texte: Chaine_UTF32_Statique, éléments: []Menu.Élément) -> *Menu
+{
+    résultat := loge(arène, Menu);
+    résultat.texte = texte;
+    tableau_ajoute(*résultat.éléments, ...éléments);
+    retourne résultat;
 }
 
 ajoute_bouton :: fonc (menu: *Menu, bouton: *Bouton)
