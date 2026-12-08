@@ -275,10 +275,19 @@ appele_commande_menu :: fonc (identifiant: chaine, métadonnée := "")
 appele_commande_menu :: fonc (gestionnaire: *GestionnaireCommande, identifiant: chaine, métadonnée := "")
 {
     commande := trouve_commande_pour_identifiant(gestionnaire, identifiant);
-    saufsi commande {
-        retourne;
+    si commande {
+        exécute_commande(gestionnaire, commande, métadonnée);
     }
+}
 
+exécute_commande :: fonc (commande: *Commande, métadonnée := "")
+{
+    ctx := contexte();
+    exécute_commande(ctx.gestionnaire_commande, commande, métadonnée);
+}
+
+exécute_commande :: fonc (gestionnaire: *GestionnaireCommande, commande: *Commande, métadonnée := "")
+{
     saufsi commande.exécute {
         retourne;
     }
