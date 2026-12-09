@@ -445,13 +445,13 @@ achève_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Cl
 
 importe Menufice;
 
-crée_élément_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "") -> Menu.Élément
+crée_élément_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "", icône := "") -> Menu.Élément
 {
-    bouton := crée_bouton_pour_commande(nom_commande, données_commande, texte, métadonnée);
+    bouton := crée_bouton_pour_commande(nom_commande, données_commande, texte, métadonnée, icône);
     retourne crée_élement_bouton(bouton);
 }
 
-crée_bouton_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "") -> *Bouton
+crée_bouton_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "", icône := "") -> *Bouton
 {
     Bouton_Commande :: struct {
         empl base: Bouton;
@@ -479,6 +479,7 @@ crée_bouton_pour_commande :: fonc (nom_commande: chaine, données_commande: ein
     résultat.sur_clic = sur_clic;
     résultat.sur_est_cliquable = sur_est_cliquable;
     résultat.métadonnée = métadonnée;
+    résultat.icone = icône;
 
     gestionnaire_commande := contexte().gestionnaire_commande;
     commande := trouve_commande_pour_identifiant(gestionnaire_commande, nom_commande);
