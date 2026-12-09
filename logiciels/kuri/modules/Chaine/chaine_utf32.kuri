@@ -108,52 +108,15 @@ opérateur pour :: (chn: ChaineUTF32) -> n32
 
 opérateur == :: (a: ChaineUTF32, b: ChaineUTF32) -> bool
 {
-    si a.taille() != b.taille() {
-        retourne faux;
-    }
-
-    pour a.points_de_code {
-        si it != b.points_de_code[indice_it] {
-            retourne faux;
-        }
-    }
-
-    retourne vrai;
+    a_statique := donne_chaine_statique(a);
+    b_statique := donne_chaine_statique(b);
+    retourne a_statique == b_statique;
 }
 
 opérateur == :: (chn_utf32: ChaineUTF32, chn_native: chaine) -> bool
 {
-    si taille(chn_utf32) > chn_native.taille {
-        retourne faux;
-    }
-
-    curseur_chn_native := 0;
-    curseur_chn_utf32 := 0;
-
-    ptr_natif := chn_native.caractères;
-
-    tantque curseur_chn_native < chn_native.taille {
-        si curseur_chn_utf32 >= taille(chn_utf32) {
-            retourne faux;
-        }
-
-        no := nombre_octets_utf8_rapide(*ptr_natif[curseur_chn_native]);
-
-        si no == 0 {
-            retourne faux;
-        }
-
-        point_de_code := convertis_utf8_utf32(*ptr_natif[curseur_chn_native]) comme n32;
-
-        si point_de_code != chn_utf32.points_de_code[curseur_chn_utf32] {
-            retourne faux;
-        }
-
-        curseur_chn_native += no comme z32;
-        curseur_chn_utf32 += 1;
-    }
-
-    retourne vrai;
+    chn_statique := donne_chaine_statique(chn_utf32);
+    retourne chn_statique == chn_native;
 }
 
 opérateur [] :: (chn_utf32: ChaineUTF32, indice: z64) -> n32
@@ -250,3 +213,98 @@ test :: fonc ()
     }
 }
 */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Chaine_UTF32_Statique
+ * \{ */
+
+Chaine_UTF32_Statique :: struct {
+    points_de_code: []n32;
+}
+
+donne_taille :: fonc (chn: Chaine_UTF32_Statique) -> z64
+{
+    retourne chn.points_de_code.taille;
+}
+
+opérateur == :: (a: Chaine_UTF32_Statique, b: Chaine_UTF32_Statique) -> bool
+{
+    si a.taille() != b.taille() {
+        retourne faux;
+    }
+
+    pour a.points_de_code {
+        si it != b.points_de_code[indice_it] {
+            retourne faux;
+        }
+    }
+
+    retourne vrai;
+}
+
+opérateur == :: (chn_utf32: Chaine_UTF32_Statique, chn_native: chaine) -> bool
+{
+    si donne_taille(chn_utf32) > chn_native.taille {
+        retourne faux;
+    }
+
+    curseur_chn_native := 0;
+    curseur_chn_utf32 := 0;
+
+    ptr_natif := chn_native.caractères;
+
+    tantque curseur_chn_native < chn_native.taille {
+        si curseur_chn_utf32 >= donne_taille(chn_utf32) {
+            retourne faux;
+        }
+
+        no := nombre_octets_utf8_rapide(*ptr_natif[curseur_chn_native]);
+
+        si no == 0 {
+            retourne faux;
+        }
+
+        point_de_code := convertis_utf8_utf32(*ptr_natif[curseur_chn_native]) comme n32;
+
+        si point_de_code != chn_utf32.points_de_code[curseur_chn_utf32] {
+            retourne faux;
+        }
+
+        curseur_chn_native += no comme z32;
+        curseur_chn_utf32 += 1;
+    }
+
+    retourne vrai;
+}
+
+donne_chaine_statique :: fonc (chn: ChaineUTF32) -> Chaine_UTF32_Statique
+{
+    résultat: Chaine_UTF32_Statique;
+    résultat.points_de_code = chn.points_de_code;
+    retourne résultat;
+}
+
+convertis_vers_chaine :: fonc (chn: Chaine_UTF32_Statique) -> chaine
+{
+    enchaineuse: Enchaineuse;
+    initialise_enchaineuse(*enchaineuse);
+
+    séquence: [4]n8;
+    pour chn.points_de_code {
+        taille := point_de_code_vers_utf8(it, *séquence[0]);
+
+        tmp  := chaine(*séquence[0] comme *z8, taille);
+        ajoute_au_tampon(*enchaineuse, tmp);
+    }
+
+    retourne chaine_depuis_enchaineuse(*enchaineuse);
+}
+
+en_minuscule_sur_place :: fonc (chn: Chaine_UTF32_Statique)
+{
+    pour * chn.points_de_code {
+        mémoire(it) = transforme_point_de_code_en_minuscule(mémoire(it));
+    }
+}
+
+/** \} */
