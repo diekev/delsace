@@ -233,11 +233,12 @@ principale :: fonc ()
 
     // crée_test_empty_samples("/tmp/empty-samples.abc");
 
-    // crée_test_point_attribute_utf8("/tmp/long-utf8.abc", "string", 1);
-    // crée_test_point_attribute_utf8("/tmp/long-utf8-out-of-bounds.abc", "string", 2);
-    // crée_test_point_attribute_utf8("/tmp/redefined-string-attr.abc", "radius", 1);
+    crée_test_point_attribute_long_string("/tmp/long-string.abc");
+    crée_test_point_attribute_utf8("/tmp/long-utf8.abc", "string", 1);
+    crée_test_point_attribute_utf8("/tmp/long-utf8-out-of-bounds.abc", "string", 2);
+    crée_test_point_attribute_utf8("/tmp/redefined-string-attr.abc", "radius", 1);
 
-    crée_test_attributs_points_animés("/tmp/points-animated-attribute.abc");
+    // crée_test_attributs_points_animés("/tmp/points-animated-attribute.abc");
 }
 
 crée_test_mauvaise_géométrie_maillage :: fonc ()
@@ -1450,6 +1451,63 @@ crée_test_empty_samples :: fonc (chemin: chaine)
 /* ------------------------------------------------------------------------- */
 /** \nom Point attributes
  * \{ */
+
+crée_test_point_attribute_long_string :: fonc (chemin: chaine)
+{
+    metadata: Abc_Output_Archive_Metadata;
+    metadata.application_name = "Jorjala";
+    metadata.fps = 24.0;
+
+    archive := abc_output_archive_create(chemin, *metadata);
+    diffère destroy(archive);
+
+    ts_défaut := default_time_sampling(archive);
+
+    racine := get_top(archive);
+
+    matrice_objet_point := crée_xform_neutre_pour_objet(racine, "PointCloud", ts_défaut);
+    points := abc_output_points_create(matrice_objet_point, "PointCloudShape", ts_défaut);
+    schema := get_schema(points);
+
+    point_sample := sample_create(schema);
+    diffère destroy(point_sample);
+
+    positions := [Vec3(0.0, 0.0, 0.0)];
+    set_positions(point_sample, positions);
+
+    ids := n64.[0];
+    set_ids(point_sample, ids);
+
+    set(schema, point_sample);
+
+    chn: chaine;
+    {
+        enchaineuse: Enchaineuse;
+        initialise_enchaineuse(*enchaineuse);
+
+        pour 254 {
+            ajoute_au_tampon(*enchaineuse, "x");
+        }
+        ajoute_au_tampon(*enchaineuse, "\xc3");
+
+        chn = chaine_depuis_enchaineuse(*enchaineuse);
+    }
+
+    valeurs: [..]chaine;
+    diffère déloge(*valeurs);
+
+    tableau_ajoute(*valeurs, chn);
+
+    arb_geom_params := get_arb_geom_params(schema);
+    geom_param := abc_output_string_geom_param_create(arb_geom_params, "string", faux, Abc_Geometry_Scope.VERTEX, 1);
+
+    sample: Abc_Output_String_Geom_Param_Sample;
+    sample.scope = Abc_Geometry_Scope.VERTEX;
+    sample.values.values = valeurs.données;
+    sample.values.num_values = valeurs.taille comme n64;
+
+    sample_set(geom_param, *sample);
+}
 
 donne_chaine_pour_attribut_utf8 :: fonc () -> chaine
 {
