@@ -19,7 +19,7 @@ dessine_texte :: fonc (tampon_de_rendu: *TamponDeRendu, texte: ChaineUTF16, font
     dessine_glyphes(tampon_de_rendu, glyphes, fonte, rect, couleur, effets);
 }
 
-dessine_texte :: fonc (tampon_de_rendu: *TamponDeRendu, texte: ChaineUTF32, fonte: *Fonte, rect: RectanglePosDim(z32), couleur: CouleurRVBAN8, effets: *EffetsTexte)
+dessine_texte :: fonc (tampon_de_rendu: *TamponDeRendu, texte: Chaine_UTF32_Statique, fonte: *Fonte, rect: RectanglePosDim(z32), couleur: CouleurRVBAN8, effets: *EffetsTexte)
 {
     glyphes := donne_glyphes(fonte, texte);
     dessine_glyphes(tampon_de_rendu, glyphes, fonte, rect, couleur, effets);
