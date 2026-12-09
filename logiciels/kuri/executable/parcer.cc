@@ -3321,6 +3321,9 @@ int main(int argc, char **argv)
         config.génère_enveloppe_fonctions_retours_paramétriques = true;
         config.nom_type_chaine = "Abc_String";
     }
+    else if (config.nom_bibliothèque == "module_c_image") {
+        config.nom_type_chaine = "OIIO_StringView";
+    }
 
     auto convertisseuse = Convertisseuse();
     convertisseuse.fichier_source = fichier_source;

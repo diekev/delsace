@@ -276,17 +276,17 @@ CommandeDessineTexteUTF32 :: struct {
     type = TypeCommandeDeRendu.DESSINE_TEXTE_UTF32;
 
     fonte: *Fonte;
-    texte: ChaineUTF32;
+    texte: Chaine_UTF32_Statique;
     couleur: CouleurRVBA;
     effets: EffetsTexte;
 }
 
-dessine_texte :: fonc (commandes: *CommandesDeRendu, fonte: *Fonte, texte: ChaineUTF32, rect: RectanglePosDim(r32), couleur: CouleurRVBAN8, effets: *EffetsTexte = nul)
+dessine_texte :: fonc (commandes: *CommandesDeRendu, fonte: *Fonte, texte: Chaine_UTF32_Statique, rect: RectanglePosDim(r32), couleur: CouleurRVBAN8, effets: *EffetsTexte = nul)
 {
     dessine_texte(commandes, fonte, texte, rect, vers_couleur_rvba(couleur), effets);
 }
 
-dessine_texte :: fonc (commandes: *CommandesDeRendu, fonte: *Fonte, texte: ChaineUTF32, rect: RectanglePosDim(r32), couleur: CouleurRVBA, effets: *EffetsTexte = nul)
+dessine_texte :: fonc (commandes: *CommandesDeRendu, fonte: *Fonte, texte: Chaine_UTF32_Statique, rect: RectanglePosDim(r32), couleur: CouleurRVBA, effets: *EffetsTexte = nul)
 {
     résultat := crée_commande(commandes, CommandeDessineTexteUTF32);
     résultat.fonte = fonte;

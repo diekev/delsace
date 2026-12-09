@@ -943,7 +943,7 @@ dessine_texte :: fonc (fonte: *Fonte, texte: ChaineUTF16, x: r32, y: r32, couleu
     dessine_glyphes(glyphes, fonte, x, y, couleur, effets);
 }
 
-dessine_texte :: fonc (fonte: *Fonte, texte: ChaineUTF32, x: r32, y: r32, couleur: CouleurRVBA, effets: *EffetsTexte)
+dessine_texte :: fonc (fonte: *Fonte, texte: Chaine_UTF32_Statique, x: r32, y: r32, couleur: CouleurRVBA, effets: *EffetsTexte)
 {
     glyphes := donne_glyphes(fonte, texte);
     dessine_glyphes(glyphes, fonte, x, y, couleur, effets);
