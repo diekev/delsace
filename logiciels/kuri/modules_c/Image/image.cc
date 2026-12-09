@@ -200,6 +200,39 @@ void OIIO_geterror(bool clear, OIIO_NewString *résultat)
     make_new_string(erreur, résultat);
 }
 
+bool OIIO_attribute_bytes(struct OIIO_StringView name,
+                          struct OIIO_TypeDesc *type,
+                          unsigned char *value,
+                          uint64_t size)
+{
+    auto oiio_type = reinterpret_cast<OIIO::TypeDesc *>(type);
+    return OIIO::attribute(std::string_view(name.characters, name.size),
+                           *oiio_type,
+                           OIIO::cspan<std::byte>(reinterpret_cast<std::byte *>(value), size));
+}
+
+bool OIIO_attribute(struct OIIO_StringView name, struct OIIO_TypeDesc *type, void *value)
+{
+    auto oiio_type = reinterpret_cast<OIIO::TypeDesc *>(type);
+    return OIIO::attribute(std::string_view(name.characters, name.size), *oiio_type, value);
+}
+
+bool OIIO_attribute_int(struct OIIO_StringView name, int value)
+{
+    return OIIO::attribute(std::string_view(name.characters, name.size), value);
+}
+
+bool OIIO_attribute_float(struct OIIO_StringView name, float value)
+{
+    return OIIO::attribute(std::string_view(name.characters, name.size), value);
+}
+
+bool OIIO_attribute_string(struct OIIO_StringView name, struct OIIO_StringView value)
+{
+    return OIIO::attribute(std::string_view(name.characters, name.size),
+                           std::string_view(value.characters, value.size));
+}
+
 int OIIO_get_int_attribute(struct OIIO_StringView name, int default_value)
 {
     return OIIO::get_int_attribute(std::string_view(name.characters, name.size), default_value);

@@ -521,6 +521,7 @@ struct Abc_Output_Schema {
     {                                                                                             \
         if (!schema->arb_geom_params_initialized) {                                               \
             schema->arb_geom_params.prop = schema->impl->getArbGeomParams();                      \
+            schema->arb_geom_params.archive = schema->archive;                                    \
             schema->arb_geom_params_initialized = true;                                           \
         }                                                                                         \
         return &schema->arb_geom_params;                                                          \
@@ -530,6 +531,7 @@ struct Abc_Output_Schema {
     {                                                                                             \
         if (!schema->user_properties_initialized) {                                               \
             schema->user_properties.prop = schema->impl->getUserProperties();                     \
+            schema->user_properties.archive = schema->archive;                                    \
             schema->user_properties_initialized = true;                                           \
         }                                                                                         \
         return &schema->user_properties;                                                          \
