@@ -214,7 +214,7 @@ donne_glyphe :: fonc (fonte: *Fonte, point_de_code: n32) -> *texture_glyph_t
     retourne texture_font_get_glyph(fonte, point_de_code);
 }
 
-ContrainteChaine :: chaine | ChaineUTF16 | ChaineUTF32;
+ContrainteChaine :: chaine | ChaineUTF16 | ChaineUTF32 | Chaine_UTF32_Statique;
 
 donne_largeur_texte :: fonc (fonte: *Fonte, texte: $T/ContrainteChaine) -> r32
 {
@@ -332,9 +332,19 @@ donne_glyphes :: fonc (fonte: *Fonte, texte: ChaineUTF16) -> []*texture_glyph_t
 
 donne_glyphes :: fonc (fonte: *Fonte, texte: ChaineUTF32) -> []*texture_glyph_t
 {
+    retourne donne_glyphes(fonte, texte.points_de_code);
+}
+
+donne_glyphes :: fonc (fonte: *Fonte, texte: Chaine_UTF32_Statique) -> []*texture_glyph_t
+{
+    retourne donne_glyphes(fonte, texte.points_de_code);
+}
+
+donne_glyphes :: fonc (fonte: *Fonte, points_de_code: []n32) -> []*texture_glyph_t
+{
     fonte.glyphes.taille = 0;
 
-    pour texte.points_de_code {
+    pour points_de_code {
         glyph := donne_glyphe(fonte, it);
         si glyph == nul {
             continue;
