@@ -1,3 +1,4 @@
+importe Chaine;
 importe Fondation;
 importe Math;
 importe Périphériques;
@@ -434,6 +435,72 @@ achève_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Cl
     gestionnaire.commande_modale = nul;
     gestionnaire.ctx_modal = ContexteExécutionCommande();
     retourne vrai;
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Interraction avec Menufice
+ * \{ */
+
+importe Menufice;
+
+crée_élément_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "") -> Menu.Élément
+{
+    bouton := crée_bouton_pour_commande(nom_commande, données_commande, texte, métadonnée);
+    retourne crée_élement_bouton(bouton);
+}
+
+crée_bouton_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "") -> *Bouton
+{
+    Bouton_Commande :: struct {
+        empl base: Bouton;
+        commande: *Commande;
+        métadonnée: chaine;
+    }
+
+    sur_clic :: fonc (bouton: *Bouton_Commande)
+    {
+        si bouton.commande {
+            exécute_commande(bouton.commande, bouton.métadonnée);
+        }
+    }
+
+    sur_est_cliquable :: fonc (bouton: *Bouton_Commande, données: eini @inutilisée) -> bool
+    {
+        résultat := faux;
+        si bouton.commande {
+            résultat = est_exécutable(bouton.commande);
+        }
+        retourne résultat;
+    }
+
+    résultat := loge(Bouton_Commande);
+    résultat.sur_clic = sur_clic;
+    résultat.sur_est_cliquable = sur_est_cliquable;
+    résultat.métadonnée = métadonnée;
+
+    gestionnaire_commande := contexte().gestionnaire_commande;
+    commande := trouve_commande_pour_identifiant(gestionnaire_commande, nom_commande);
+    si commande {
+        résultat.commande = commande;
+        résultat.icone = commande.icone;
+        saufsi texte {
+            texte = donne_nom(commande, données_commande);
+        }
+        si possède_valeur(commande.raccourci) {
+            résultat.texte_pour_raccourci = donne_texte_pour_raccourci(commande.raccourci.Quelque);
+        }
+    }
+    sinon {
+        imprimeln("[%] impossible de trouver la commande pour '%'", #nom_de_cette_fonction, nom_commande);
+    }
+
+    // À FAIRE : fuite de mémoire
+    texte_utf32 := crée_chaine_utf32(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
+
+    retourne résultat;
 }
 
 /** \} */
