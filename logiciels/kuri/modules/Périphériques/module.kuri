@@ -2,8 +2,10 @@
  * de l'ordinateur (souris, clavier, etc.). */
 
 importe Chaine;
+importe Fondation;
 importe Math;
 importe MIME;
+importe Sérialisation; // pour TamponFixe
 
 /* ------------------------------------------------------------------------- */
 /** \nom Type_Curseur_Système.
@@ -267,6 +269,81 @@ donne_raccourci_pour_texte :: fonc (texte: chaine) -> (Raccourci_Clavier, bool)
     }
 
     retourne résultat, vrai;
+}
+
+Griffonier_Petite_Chaine :: TamponFixe(T = z8, N = 128);
+
+ajoute :: fonc (griffonier: *Griffonier_Petite_Chaine, chn: chaine)
+{
+    pour chn {
+        ajoute(griffonier, it);
+    }
+}
+
+/* Retourne une chaine allouée lors du premier appel. Les appels suivants retourneront la même chaine. */
+donne_texte_pour_raccourci :: fonc (raccourci: Raccourci_Clavier) -> chaine
+{
+    /* 6 variations pour chaque modificateurs + 1 sans variations. */
+    NOMBRE_DE_RACCOURCIS_POSSIBLES :: Touche_Clavier.nombre_éléments * 7;
+    textes_pour_raccourcis: [NOMBRE_DE_RACCOURCIS_POSSIBLES]chaine #parséante;
+
+    indice_raccourci := raccourci.touche comme z32 + Touche_Clavier.nombre_éléments * (raccourci.modificateur comme n32 comme z32);
+    résultat := textes_pour_raccourcis[indice_raccourci];
+
+    si résultat == "" {
+        griffonier: Griffonier_Petite_Chaine;
+        imprime_texte_pour_raccourci(*griffonier, raccourci);
+        résultat = chaine(griffonier.données.données, griffonier.curseur);
+        résultat = copie_chaine(résultat);
+        textes_pour_raccourcis[indice_raccourci] = résultat;
+    }
+
+    retourne résultat;
+}
+
+imprime_texte_pour_raccourci :: fonc (griffonier: *Griffonier_Petite_Chaine, raccourci: Raccourci_Clavier)
+{
+    si raccourci.modificateur.MAJUSCULE {
+        ajoute(griffonier, "Maj+");
+    }
+
+    si raccourci.modificateur.CONTROL {
+        ajoute(griffonier, "Ctrl+");
+    }
+
+    si raccourci.modificateur.OPTION {
+        ajoute(griffonier, "Opt+");
+    }
+
+    si raccourci.modificateur.ALT {
+        ajoute(griffonier, "Alt+");
+    }
+
+    si raccourci.modificateur.COMMANDE_OS {
+        ajoute(griffonier, "Sup+");
+    }
+
+    // À FAIRE : ponctuation
+    si raccourci.touche == Touche_Clavier.PLUS {
+        ajoute(griffonier, "+");
+    }
+    sinon si raccourci.touche == Touche_Clavier.MOINS {
+        ajoute(griffonier, "-");
+    }
+    sinon si raccourci.touche == Touche_Clavier.DÉBUT {
+        // À FAIRE : programmatise
+        ajoute(griffonier, "Début");
+    }
+    sinon {
+        chaine_valeur := donne_nom_énum_pour_valeur(raccourci.touche);
+        assert(chaine_valeur.taille != 0);
+
+        si chaine_valeur[0] == '_' {
+            chaine_valeur = avance(chaine_valeur, 1);
+        }
+
+        ajoute(griffonier, chaine_valeur);
+    }
 }
 
 /** \} */

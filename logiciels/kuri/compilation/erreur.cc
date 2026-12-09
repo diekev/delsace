@@ -74,7 +74,7 @@ void redefinition_symbole(EspaceDeTravail const &espace,
         auto déclaration_variable = site_original->comme_déclaration_variable();
         auto déclaration_source = déclaration_variable->déclaration_vient_d_un_emploi;
         if (déclaration_source) {
-            message = "Le symbole fut défini via l'instruction 'empl' ici :\n\n:";
+            message = "Le symbole fut défini via l'instruction 'empl' ici :\n\n";
         }
     }
 
