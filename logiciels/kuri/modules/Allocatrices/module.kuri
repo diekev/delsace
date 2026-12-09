@@ -89,6 +89,8 @@ Mémoire_Temporaire :: struct {
 }
 
 Arène_Mémoire :: struct {
+    empl allocatrice: BaseAllocatrice;
+
     base: *octet;
     taille: IndiceMémoire;
     utilisé: IndiceMémoire;
@@ -252,6 +254,30 @@ termine_mémoire_temporaire :: fonc (temp: Mémoire_Temporaire)
 vérifie_arène :: fonc (arène: *Arène_Mémoire)
 {
     assert(arène.compte_temp == 0);
+}
+
+allocatrice_arène_mémoire :: fonc (params: *ParamètresAllocation, données: *BaseAllocatrice) -> *rien
+{
+    arène := données comme *Arène_Mémoire;
+
+    résultat: *rien = nul;
+
+    discr params.mode {
+        ALLOUE {
+            résultat = loge_mémoire(arène, params.nouvelle_taille comme IndiceMémoire, params.alignement comme IndiceMémoire);
+        }
+        RÉALLOUE {
+            résultat = loge_mémoire(arène, params.nouvelle_taille comme IndiceMémoire, params.alignement comme IndiceMémoire);
+
+            si params.ancien_pointeur {
+                copie_mem_nonsur(src = params.ancien_pointeur, dst = résultat, taille = params.ancienne_taille);
+            }
+        }
+        DÉSALLOUE {
+        }
+    }
+
+    retourne résultat;
 }
 
 /** \} */

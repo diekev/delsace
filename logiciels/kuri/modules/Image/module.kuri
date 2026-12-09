@@ -336,10 +336,7 @@ parse_canaux :: fonc (parseuse: *Parseuse_Données_Image, spec: *OIIO_ImageSpec)
     pour canaux {
         nom_canal: OIIO_StringView;
         OIIO_ImageSpec_donne_channel_name(spec, it, *nom_canal);
-        nom_canal_kuri: chaine;
-        nom_canal_kuri.caractères = nom_canal.characters;
-        nom_canal_kuri.taille = nom_canal.size comme z64;
-        ajoute_canal(parseuse, nom_canal_kuri, it, canal_z);
+        ajoute_canal(parseuse, nom_canal, it, canal_z);
     }
 }
 
@@ -396,7 +393,7 @@ ImageIO_RappelsProgression :: struct {
 
 ouvre_image_avec_adaptrice :: fonc (chemin: chaine, image: *AdaptriceImage, rappels: *ImageIO_RappelsProgression, options: Options_Lecture_Image) -> ResultatOperation
 {
-    input := OIIO_ImageInput_open(chemin);
+    input := OIIO_ImageInput_open(chemin, nul, nul);
     saufsi input {
         retourne ResultatOperation.TYPE_IMAGE_NON_SUPPORTE;
     }
@@ -652,7 +649,7 @@ liboiio_util :: #bibliothèque "OpenImageIO_Util";
 
 écris_image :: fonc (chemin: CheminFichier, image: NouvelleImage)
 {
-    output := OIIO_ImageOutput_create(chemin.chn);
+    output := OIIO_ImageOutput_create(chemin.chn, nul, "");
     saufsi output {
         imprimeln("Impossible de créer l'écrivain pour l'image '%'", chemin.chn);
         retourne;
@@ -667,7 +664,7 @@ liboiio_util :: #bibliothèque "OpenImageIO_Util";
     spec: OIIO_ImageSpec;
     initialise_image_spec(*spec, type_desc, image.desc);
 
-    saufsi OIIO_ImageOutput_open(output, chemin.chn, *spec) {
+    saufsi OIIO_ImageOutput_open(output, chemin.chn, *spec, OIIO_ImageOutput_OpenMode.CREATE) {
         imprimeln("Impossible d'ouvrir l'image '%' pour l'écriture", chemin.chn);
         retourne;
     }
@@ -1323,7 +1320,7 @@ compare_info_image_supportée_par_nom :: fonc (a: InfoFormatImageSupporté, b: I
 
 donne_infos_formats_images_supportés :: fonc () -> [..]InfoFormatImageSupporté
 {
-    liste_extensions := OIIO_get_string_attribute("extension_list");
+    liste_extensions := OIIO_get_string_attribute("extension_list", "");
 
     nombre_de_doubles_points := compte_occurences_de(liste_extensions, ':');
     nombre_de_virgules := compte_occurences_de(liste_extensions, ',');
