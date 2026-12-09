@@ -1,3 +1,4 @@
+importe Chaine;
 importe Fondation;
 importe Math;
 importe Périphériques;
@@ -146,6 +147,8 @@ GestionnaireCommande :: struct {
     commande_modale: *Commande;
 }
 
+#ajoute_contexte gestionnaire_commande: *GestionnaireCommande;
+
 détruit_données_gestionnaire_commande :: fonc (gestionnaire: *GestionnaireCommande)
 {
     pour gestionnaire.groupes {
@@ -264,13 +267,28 @@ trouve_commande_pour_identifiant :: fonc (gestionnaire: *GestionnaireCommande, i
     retourne nul;
 }
 
+appele_commande_menu :: fonc (identifiant: chaine, métadonnée := "")
+{
+    ctx := contexte();
+    appele_commande_menu(ctx.gestionnaire_commande, identifiant, métadonnée);
+}
+
 appele_commande_menu :: fonc (gestionnaire: *GestionnaireCommande, identifiant: chaine, métadonnée := "")
 {
     commande := trouve_commande_pour_identifiant(gestionnaire, identifiant);
-    saufsi commande {
-        retourne;
+    si commande {
+        exécute_commande(gestionnaire, commande, métadonnée);
     }
+}
 
+exécute_commande :: fonc (commande: *Commande, métadonnée := "")
+{
+    ctx := contexte();
+    exécute_commande(ctx.gestionnaire_commande, commande, métadonnée);
+}
+
+exécute_commande :: fonc (gestionnaire: *GestionnaireCommande, commande: *Commande, métadonnée := "")
+{
     saufsi commande.exécute {
         retourne;
     }
@@ -293,6 +311,12 @@ appele_commande_menu :: fonc (gestionnaire: *GestionnaireCommande, identifiant: 
     }
 
     retourne;
+}
+
+appele_commande :: fonc (type_éditrice: z32, souris: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne appele_commande(ctx.gestionnaire_commande, type_éditrice, souris);
 }
 
 appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z32, souris: Clic_Souris) -> bool
@@ -326,6 +350,12 @@ appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z3
     retourne vrai;
 }
 
+appele_commande :: fonc (type_éditrice: z32, raccourci: Raccourci_Clavier, souris: État_Souris) -> bool
+{
+    ctx := contexte();
+    retourne appele_commande(ctx.gestionnaire_commande, type_éditrice, raccourci, souris);
+}
+
 appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z32, raccourci: Raccourci_Clavier, souris: État_Souris) -> bool
 {
     commande := trouve_commande_pour_raccourci(gestionnaire, type_éditrice, raccourci);
@@ -356,6 +386,12 @@ appele_commande :: fonc (gestionnaire: *GestionnaireCommande, type_éditrice: z3
     retourne vrai;
 }
 
+ajourne_commande_modale :: fonc (souris: Clic_Souris, souris_prétransformée: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne ajourne_commande_modale(ctx.gestionnaire_commande, souris, souris_prétransformée);
+}
+
 ajourne_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Clic_Souris, souris_prétransformée: Clic_Souris) -> bool
 {
     commande := gestionnaire.commande_modale;
@@ -379,6 +415,12 @@ ajourne_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Cl
     retourne vrai;
 }
 
+achève_commande_modale :: fonc (souris: Clic_Souris) -> bool
+{
+    ctx := contexte();
+    retourne achève_commande_modale(ctx.gestionnaire_commande, souris);
+}
+
 achève_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Clic_Souris) -> bool
 {
     commande := gestionnaire.commande_modale;
@@ -393,6 +435,73 @@ achève_commande_modale :: fonc (gestionnaire: *GestionnaireCommande, souris: Cl
     gestionnaire.commande_modale = nul;
     gestionnaire.ctx_modal = ContexteExécutionCommande();
     retourne vrai;
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Interraction avec Menufice
+ * \{ */
+
+importe Menufice;
+
+crée_élément_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "", icône := "") -> Menu.Élément
+{
+    bouton := crée_bouton_pour_commande(nom_commande, données_commande, texte, métadonnée, icône);
+    retourne crée_élement_bouton(bouton);
+}
+
+crée_bouton_pour_commande :: fonc (nom_commande: chaine, données_commande: eini, texte := "", métadonnée := "", icône := "") -> *Bouton
+{
+    Bouton_Commande :: struct {
+        empl base: Bouton;
+        commande: *Commande;
+        métadonnée: chaine;
+    }
+
+    sur_clic :: fonc (bouton: *Bouton_Commande)
+    {
+        si bouton.commande {
+            exécute_commande(bouton.commande, bouton.métadonnée);
+        }
+    }
+
+    sur_est_cliquable :: fonc (bouton: *Bouton_Commande, données: eini @inutilisée) -> bool
+    {
+        résultat := faux;
+        si bouton.commande {
+            résultat = est_exécutable(bouton.commande);
+        }
+        retourne résultat;
+    }
+
+    résultat := loge(Bouton_Commande);
+    résultat.sur_clic = sur_clic;
+    résultat.sur_est_cliquable = sur_est_cliquable;
+    résultat.métadonnée = métadonnée;
+    résultat.icone = icône;
+
+    gestionnaire_commande := contexte().gestionnaire_commande;
+    commande := trouve_commande_pour_identifiant(gestionnaire_commande, nom_commande);
+    si commande {
+        résultat.commande = commande;
+        résultat.icone = commande.icone;
+        saufsi texte {
+            texte = donne_nom(commande, données_commande);
+        }
+        si possède_valeur(commande.raccourci) {
+            résultat.texte_pour_raccourci = donne_texte_pour_raccourci(commande.raccourci.Quelque);
+        }
+    }
+    sinon {
+        imprimeln("[%] impossible de trouver la commande pour '%'", #nom_de_cette_fonction, nom_commande);
+    }
+
+    // À FAIRE : fuite de mémoire
+    texte_utf32 := crée_chaine_utf32(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
+
+    retourne résultat;
 }
 
 /** \} */
