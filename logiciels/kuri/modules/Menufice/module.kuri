@@ -1,4 +1,3 @@
-importe Allocatrices;
 importe BoiteFlexible;
 importe Chaine;
 importe Couleur;
@@ -24,50 +23,16 @@ crée_barre_de_menu :: fonc (menus: []*Menu) -> *BarreDeMenu
     retourne résultat;
 }
 
-crée_barre_de_menu :: fonc (arène: *Arène_Mémoire, menus: []*Menu) -> *BarreDeMenu
+ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine) -> *Menu
 {
-    résultat := loge(arène, BarreDeMenu);
-    tableau_ajoute(*résultat.menus, ...menus);
-    retourne résultat;
-}
-
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: chaine) -> *Menu
-{
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    retourne ajoute_menu(barre_de_menu, arène, donne_chaine_statique(texte_utf32));
-}
-
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: chaine, éléments: []Menu.Élément)
-{
-    menu := ajoute_menu(barre_de_menu, arène, texte);
-    pour éléments {
-        tableau_ajoute(*menu.éléments, it);
-    }
-}
-
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: Chaine_UTF32_Statique) -> *Menu
-{
-    résultat := loge(arène, Menu);
-    résultat.texte = texte;
-    tableau_ajoute(*barre_de_menu.menus, résultat);
-    retourne résultat;
+    éléments: []Menu.Élément;
+    retourne ajoute_menu(barre_de_menu, texte, éléments);
 }
 
 ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine, éléments: []Menu.Élément)
 {
-    menu := ajoute_menu(barre_de_menu, texte);
-    tableau_ajoute(*menu.éléments, ...éléments);
-}
-
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine) -> *Menu
-{
-    résultat := loge(Menu);
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    résultat.texte = donne_chaine_statique(texte_utf32);
-    tableau_ajoute(*barre_de_menu.menus, résultat);
-    retourne résultat;
+    menu := crée_menu(texte, éléments);
+    tableau_ajoute(*barre_de_menu.menus, menu);
 }
 
 /** \} */
@@ -114,6 +79,12 @@ Menu :: struct {
     rect: RectanglePosDim(r32);
 }
 
+crée_menu :: fonc (texte: chaine) -> *Menu
+{
+    éléments: []Menu.Élément;
+    retourne crée_menu(texte, éléments);
+}
+
 crée_menu :: fonc (texte: chaine, éléments: []Menu.Élément) -> *Menu
 {
     // À FAIRE : fuite de mémoire
@@ -124,21 +95,6 @@ crée_menu :: fonc (texte: chaine, éléments: []Menu.Élément) -> *Menu
 crée_menu :: fonc (texte: Chaine_UTF32_Statique, éléments: []Menu.Élément) -> *Menu
 {
     résultat := loge(Menu);
-    résultat.texte = texte;
-    tableau_ajoute(*résultat.éléments, ...éléments);
-    retourne résultat;
-}
-
-crée_menu :: fonc (arène: *Arène_Mémoire, texte: chaine, éléments: []Menu.Élément) -> *Menu
-{
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    retourne crée_menu(arène, donne_chaine_statique(texte_utf32), éléments);
-}
-
-crée_menu :: fonc (arène: *Arène_Mémoire, texte: Chaine_UTF32_Statique, éléments: []Menu.Élément) -> *Menu
-{
-    résultat := loge(arène, Menu);
     résultat.texte = texte;
     tableau_ajoute(*résultat.éléments, ...éléments);
     retourne résultat;
