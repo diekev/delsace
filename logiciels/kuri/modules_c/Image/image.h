@@ -381,6 +381,14 @@ void SVG_image_detruit(struct SVGImage *image);
 // ----------------------------------------------------------------------------
 // OIIO.
 
+struct OIIO_TypeDesc {
+    unsigned char basetype;      ///< C data type at the heart of our type
+    unsigned char aggregate;     ///< What kind of AGGREGATE is it?
+    unsigned char vecsemantics;  ///< Hint: What does the aggregate represent?
+    unsigned char reserved;      ///< Reserved for future expansion
+    int arraylen;                ///< Array length, 0 = not array, -1 = unsized
+};
+
 int64_t OIIO_AutoStride();
 
 struct OIIO_NewString {
@@ -399,6 +407,15 @@ struct OIIO_StringView {
     uint64_t size;
 };
 
+bool OIIO_attribute_bytes(struct OIIO_StringView name,
+                          struct OIIO_TypeDesc *type,
+                          unsigned char *value,
+                          uint64_t size);
+bool OIIO_attribute(struct OIIO_StringView name, struct OIIO_TypeDesc *type, void *value);
+bool OIIO_attribute_int(struct OIIO_StringView name, int value);
+bool OIIO_attribute_float(struct OIIO_StringView name, float value);
+bool OIIO_attribute_string(struct OIIO_StringView name, struct OIIO_StringView value);
+
 int OIIO_get_int_attribute(struct OIIO_StringView name, int default_value);
 
 float OIIO_get_float_attribute(struct OIIO_StringView name, float default_value);
@@ -416,14 +433,6 @@ struct OIIO_ustring {
 const char *OIIO_ustring_c_str(struct OIIO_ustring *str);
 
 uint64_t OIIO_ustring_size(struct OIIO_ustring *str);
-
-struct OIIO_TypeDesc {
-    unsigned char basetype;      ///< C data type at the heart of our type
-    unsigned char aggregate;     ///< What kind of AGGREGATE is it?
-    unsigned char vecsemantics;  ///< Hint: What does the aggregate represent?
-    unsigned char reserved;      ///< Reserved for future expansion
-    int arraylen;                ///< Array length, 0 = not array, -1 = unsized
-};
 
 /// VECSEMANTICS gives hints about what the data represent (for example,
 /// if a spatial vector quantity should transform as a point, direction
