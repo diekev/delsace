@@ -267,6 +267,11 @@ allocatrice_arène_mémoire :: fonc (params: *ParamètresAllocation, données: *
             résultat = loge_mémoire(arène, params.nouvelle_taille comme IndiceMémoire, params.alignement comme IndiceMémoire);
         }
         RÉALLOUE {
+            résultat = loge_mémoire(arène, params.nouvelle_taille comme IndiceMémoire, params.alignement comme IndiceMémoire);
+
+            si params.ancien_pointeur {
+                copie_mem_nonsur(src = params.ancien_pointeur, dst = résultat, taille = params.ancienne_taille);
+            }
         }
         DÉSALLOUE {
         }
