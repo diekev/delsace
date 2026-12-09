@@ -1,4 +1,3 @@
-importe Allocatrices;
 importe BoiteFlexible;
 importe Chaine;
 importe Couleur;
@@ -17,29 +16,23 @@ BarreDeMenu :: struct {
     menus: [..]*Menu;
 }
 
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: chaine) -> *Menu
+crée_barre_de_menu :: fonc (menus: []*Menu) -> *BarreDeMenu
 {
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    retourne ajoute_menu(barre_de_menu, arène, texte_utf32);
-}
-
-ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, arène: *Arène_Mémoire, texte: ChaineUTF32) -> *Menu
-{
-    résultat := loge(arène, Menu);
-    résultat.texte = texte;
-    tableau_ajoute(*barre_de_menu.menus, résultat);
+    résultat := loge(BarreDeMenu);
+    tableau_ajoute(*résultat.menus, ...menus);
     retourne résultat;
 }
 
 ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine) -> *Menu
 {
-    résultat := loge(Menu);
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    résultat.texte = texte_utf32;
-    tableau_ajoute(*barre_de_menu.menus, résultat);
-    retourne résultat;
+    éléments: []Menu.Élément;
+    retourne ajoute_menu(barre_de_menu, texte, éléments);
+}
+
+ajoute_menu :: fonc (barre_de_menu: *BarreDeMenu, texte: chaine, éléments: []Menu.Élément)
+{
+    menu := crée_menu(texte, éléments);
+    tableau_ajoute(*barre_de_menu.menus, menu);
 }
 
 /** \} */
@@ -61,13 +54,13 @@ Menu :: struct {
     }
 
     Élément :: struct {
-        texte: ChaineUTF32;
+        texte: Chaine_UTF32_Statique;
         données: DonnéesÉlément;
         /* Rectangle de l'élément dans le menu. */
         rect: RectanglePosDim(r32);
     }
 
-    texte: ChaineUTF32;
+    texte: Chaine_UTF32_Statique;
     éléments: [..]Élément;
 
     sous_menu_ouvert: *Menu;
@@ -86,9 +79,35 @@ Menu :: struct {
     rect: RectanglePosDim(r32);
 }
 
+crée_menu :: fonc (texte: chaine) -> *Menu
+{
+    éléments: []Menu.Élément;
+    retourne crée_menu(texte, éléments);
+}
+
+crée_menu :: fonc (texte: chaine, éléments: []Menu.Élément) -> *Menu
+{
+    // À FAIRE : fuite de mémoire
+    texte_utf32 := crée_chaine_utf32(texte);
+    retourne crée_menu(donne_chaine_statique(texte_utf32), éléments);
+}
+
+crée_menu :: fonc (texte: Chaine_UTF32_Statique, éléments: []Menu.Élément) -> *Menu
+{
+    résultat := loge(Menu);
+    résultat.texte = texte;
+    tableau_ajoute(*résultat.éléments, ...éléments);
+    retourne résultat;
+}
+
 ajoute_bouton :: fonc (menu: *Menu, bouton: *Bouton)
 {
-    tableau_ajoute(*menu.éléments, Menu.Élément(bouton.texte, bouton));
+    tableau_ajoute(*menu.éléments, crée_élement_bouton(bouton));
+}
+
+crée_élement_bouton :: fonc (bouton: *Bouton) -> Menu.Élément
+{
+    retourne Menu.Élément(bouton.texte, bouton);
 }
 
 ajoute_bouton_coche :: fonc (menu: *Menu, bouton: *BoutonCoche)
@@ -101,7 +120,12 @@ ajoute_bouton_coche :: fonc (menu: *Menu, bouton: *BoutonCoche)
 
 ajoute_séparateur :: fonc (menu: *Menu)
 {
-    tableau_ajoute(*menu.éléments, Menu.Élément(ChaineUTF32(), 0));
+    tableau_ajoute(*menu.éléments, crée_séparateur_menu());
+}
+
+crée_séparateur_menu :: fonc () -> Menu.Élément
+{
+    retourne Menu.Élément(Chaine_UTF32_Statique(), 0);
 }
 
 ajoute_menu :: fonc (menu: *Menu, sous_menu: *Menu)
@@ -140,7 +164,7 @@ ferme :: fonc (menu: *Menu)
 
 Bouton :: struct {
     // À FAIRE : métadonnées
-    texte: ChaineUTF32;
+    texte: Chaine_UTF32_Statique;
     icone: chaine;
     texte_pour_raccourci: chaine;
 
@@ -150,8 +174,10 @@ Bouton :: struct {
 
 crée_bouton :: fonc (texte: chaine, sur_clic: fonc (bouton: *Bouton)) -> *Bouton
 {
+    // À FAIRE : fuite de mémoire
+    texte_utf32 := crée_chaine_utf32(texte);
     résultat := loge(Bouton);
-    résultat.texte = crée_chaine_utf32(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
     résultat.sur_clic = sur_clic;
     retourne résultat;
 }
@@ -200,7 +226,8 @@ crée_bouton_coche :: fonc (texte: chaine, données: *$T, sur_donne_coche: fonc 
 {
     résultat := loge(BoutonCoche);
     // À FAIRE : fuite de mémoire
-    résultat.texte = crée_chaine_utf32(texte);
+    texte_utf32 := crée_chaine_utf32(texte);
+    résultat.texte = donne_chaine_statique(texte_utf32);
     résultat.données = données;
     résultat.sur_donne_coche = sur_donne_coche;
     résultat.sur_définis_coche = sur_définis_coche;
@@ -443,7 +470,7 @@ dispose_éléments_menu :: fonc (menu: *Menu, params: *ParamsDispositionBarreDeM
     termine_rectangle();
 }
 
-dispose_élément_menu :: fonc (fonte: *Fonte, texte: ChaineUTF32, texte_pour_raccourci: chaine, icone: chaine, info_cotation_menu: Info_Cotation_Menu, menu: *Menu, indice_élément: z32, est_activé: bool, est_sous_menu: *Menu,
+dispose_élément_menu :: fonc (fonte: *Fonte, texte: Chaine_UTF32_Statique, texte_pour_raccourci: chaine, icone: chaine, info_cotation_menu: Info_Cotation_Menu, menu: *Menu, indice_élément: z32, est_activé: bool, est_sous_menu: *Menu,
                               params: *ParamsDispositionBarreDeMenu)
 {
     couleur_texte := params.couleur_texte_actif;
