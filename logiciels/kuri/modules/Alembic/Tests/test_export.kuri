@@ -349,7 +349,6 @@ ajoute_propriétés_scalaires :: fonc (parent: *Abc_Output_Compound_Property, ts
     descripteurs := abc_donne_descripteurs_attributs();
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour descripteurs {
         type_geom := it.type_geom;
@@ -508,7 +507,6 @@ ajoute_propriétés_arrays :: fonc (parent: *Abc_Output_Compound_Property, ts: A
     descripteurs := abc_donne_descripteurs_attributs();
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour descripteurs {
         type_geom := it.type_geom;
@@ -1483,7 +1481,6 @@ crée_test_point_attribute_long_string :: fonc (chemin: chaine)
     chn: chaine;
     {
         enchaineuse: Enchaineuse;
-        initialise_enchaineuse(*enchaineuse);
 
         pour 254 {
             ajoute_au_tampon(*enchaineuse, "x");
@@ -1514,7 +1511,6 @@ donne_chaine_pour_attribut_utf8 :: fonc () -> chaine
     chn := "おはよう (^_^) ";
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     taille: z64 = 256;
     répétitions := 0;

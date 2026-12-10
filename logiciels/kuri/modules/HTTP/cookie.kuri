@@ -150,7 +150,6 @@ imprime_cookie_pour_entête_http :: fonc (enchaineuse: *Enchaineuse, cookie: Coo
 chaine_cookie_pour_entête_http :: fonc (cookie: Cookie) -> chaine
 {
     enchaineuse : Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     imprime_cookie_pour_entête_http(*enchaineuse, cookie);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }
@@ -181,7 +180,6 @@ chaine_cookie_pour_entête_client :: fonc (cookies: []Cookie, ajoute_nouvelle_li
     }
 
     enchaineuse : Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     imprime_cookie_client(*enchaineuse, cookies, ajoute_nouvelle_ligne);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }

@@ -143,7 +143,6 @@ imprime_lexèmes :: fonc (lexèmes: []LexèmePréprocès, collapse_espaces_blanc
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour lexèmes {
         ajoute_au_tampon(*enchaineuse, donne_texte(it.lexème));

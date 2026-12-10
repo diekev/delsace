@@ -27,7 +27,6 @@ Vecteur :: struct ($T: type_de_données) #corps_texte {
 opérateur + :: (a: Vecteur($T), b: Vecteur(T)) -> Vecteur(T)
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "résultat := a;\n");
     ajoute_au_tampon(*enchaineuse, "résultat.x += b.x;\n");
@@ -62,7 +61,6 @@ test_retour_multiple :: fonc ()
 retourne_plusieurs_valeurs :: fonc () -> (z32, bool, r32)
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "retourne 123, faux, 4.56;\n");
 

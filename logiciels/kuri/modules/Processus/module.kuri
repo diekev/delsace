@@ -135,7 +135,6 @@ prépare_pour_écriture :: fonc (canal: *Base_Canal)
 lis :: fonc (canal: *Base_Canal) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     boucle {
         tmp := tente lis_tout(*canal.lecteur) piège _ {
@@ -304,7 +303,6 @@ ferme_écriture :: fonc (canal: *Canal_Communication)
 exécute_commande_externe :: fonc (args: ...chaine) -> bool
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour args {
         ajoute_au_tampon(*enchaineuse, it);

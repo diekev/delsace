@@ -162,7 +162,6 @@ tri_classes_css :: fonc (chn_classe: DOMString) -> DOMString
     diffère déloge(*classes);
 
     enchaineuse: EnchaineuseUTF16;
-    initialise_enchaineuse(*enchaineuse);
 
     pour classes {
         si indice_it > 0 {
@@ -331,7 +330,6 @@ formatte_document :: fonc (document: *Document, fichier_sortie: *Fichier) -> z64
 formatte_document :: fonc (contexte_formattage: *ContexteFormattage, document: *Document, fichier_sortie: *Fichier) -> z64
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     formatte_noeud(contexte_formattage, document, *enchaineuse);
@@ -344,7 +342,6 @@ formatte_document :: fonc (contexte_formattage: *ContexteFormattage, document: *
 crée_chaine_formattée :: fonc (contexte_formattage: *ContexteFormattage, document: *Document) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     formatte_noeud(contexte_formattage, document, *enchaineuse);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }

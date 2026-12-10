@@ -53,7 +53,6 @@ importe SysFichier;
         }
 
         enchaineuse: Enchaineuse;
-        initialise_enchaineuse(*enchaineuse);
 
         _ := crée_dossiers_pour_chemin(CheminFichier(chemin_sortie), faux);
 
