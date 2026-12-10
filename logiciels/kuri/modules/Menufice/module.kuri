@@ -176,12 +176,17 @@ Bouton :: struct {
 
 crée_bouton :: fonc (texte: chaine, sur_clic: fonc (bouton: *Bouton)) -> *Bouton
 {
+    résultat := loge(Bouton);
+    initialise_bouton(résultat, texte, sur_clic);
+    retourne résultat;
+}
+
+initialise_bouton :: fonc (bouton: *Bouton, texte: chaine, sur_clic: fonc (bouton: *Bouton))
+{
     // À FAIRE : fuite de mémoire
     texte_utf32 := crée_chaine_utf32(texte);
-    résultat := loge(Bouton);
-    résultat.texte = donne_chaine_statique(texte_utf32);
-    résultat.sur_clic = sur_clic;
-    retourne résultat;
+    bouton.texte = donne_chaine_statique(texte_utf32);
+    bouton.sur_clic = sur_clic;
 }
 
 est_cliquable :: fonc (bouton: *Bouton, données: eini) -> bool
@@ -227,13 +232,10 @@ bouton_coche_sur_clic :: fonc (bouton: *BoutonCoche)
 crée_bouton_coche :: fonc (texte: chaine, données: *$T, sur_donne_coche: fonc (bouton: *T) -> bool, sur_définis_coche: fonc (bouton: *T, est_coché: bool)) -> *BoutonCoche
 {
     résultat := loge(BoutonCoche);
-    // À FAIRE : fuite de mémoire
-    texte_utf32 := crée_chaine_utf32(texte);
-    résultat.texte = donne_chaine_statique(texte_utf32);
+    initialise_bouton(résultat, texte, bouton_coche_sur_clic);
     résultat.données = données;
     résultat.sur_donne_coche = sur_donne_coche;
     résultat.sur_définis_coche = sur_définis_coche;
-    résultat.sur_clic = bouton_coche_sur_clic;
     retourne résultat;
 }
 
