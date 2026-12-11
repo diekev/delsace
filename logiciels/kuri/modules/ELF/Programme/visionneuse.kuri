@@ -103,6 +103,8 @@ principale :: fonc ()
         marque := donne_marque_stockage_temporaire();
         diffère définis_marque_stockage_temporaire(marque);
 
+        rends_contexte_gl_actif(fenêtre);
+
         dessine_fenêtre(*visionneuse, largeur, hauteur);
 
         permute_tampons_fenêtre(fenêtre);
