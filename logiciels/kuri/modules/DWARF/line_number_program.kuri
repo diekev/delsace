@@ -184,8 +184,8 @@ applique_avancée_opération :: fonc (machine: *StateMachine, operation_advance:
 ajoute_ligne_matrice :: fonc (machine: *StateMachine, table: *TableDebugLineUnité)
 {
     si machine.file != 0 {
-        file_name := donne_file_name(table, machine.file - 1);
-        directory := donne_dossier_pour_fichier(table, machine.file - 1);
+        file_name := donne_file_name(table, machine.file);
+        directory := donne_dossier_pour_fichier(table, machine.file);
         imprimeln("%, %, %, line : %, column %",
                   machine.address,
                   directory,
