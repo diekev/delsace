@@ -1794,7 +1794,7 @@ donne_tabuleuse_debug_line :: fonc (fichier: *Fichier_Ouvert, fonte: *Fonte, tab
         initialise_tabuleuse(tabuleuse, "Version");
 
         pour table.tables {
-            ajoute_ligne(tabuleuse, it.version);
+            ajoute_ligne(tabuleuse, it.infos.version);
         }
 
         initialise_tailles_max_colonnes(tabuleuse, fonte);
