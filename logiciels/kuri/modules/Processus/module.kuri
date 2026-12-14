@@ -337,3 +337,16 @@ exécute_commande_externe :: fonc (commande: chaine) -> bool
 
     retourne vrai;
 }
+
+appelle_programme_et_donne_sortie :: fonc (programme: chaine, args: ...chaine) -> chaine
+{
+    discr ouvre_canal_de_communication(programme, ...args) {
+        Quelque(canal) {
+            ferme_écriture(*canal);
+            retourne lis(*canal);
+        }
+        sinon {
+            retourne "";
+        }
+    }
+}
