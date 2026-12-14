@@ -3,6 +3,7 @@ StateMachine :: struct {
     op_index: n64;
     isa: n64;
     discriminator: n64;
+    vue: n64;
     file: n64 = 1;
     line: n64 = 1;
     column: n64;
@@ -50,6 +51,7 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
 
                 machine.end_sequence = vrai;
                 Cliente.ajoute_ligne_matrice(cliente, *machine);
+                machine.vue += 1;
 
                 initialise_programme(*machine, infos);
             }
@@ -58,6 +60,7 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
 
                 machine.address = new_address;
                 machine.op_index = 0;
+                machine.vue = 0;
 
                 Cliente.exécute_set_address(cliente, position_corrigée, new_address);
             }
@@ -78,6 +81,7 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
 
             // It appends a row to the matrix using the current values of the state machine registers.
             Cliente.ajoute_ligne_matrice(cliente, *machine);
+            machine.vue += 1;
 
             // Then it sets the discriminator register to 0, and sets the basic_block, prologue_end and
             // epilogue_begin registers to “false.”
@@ -93,7 +97,12 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
             // as the operation advance and modifies the address and op_index registers as
             // specified in Section 6.2.5.1 on page 160.
             operation_advance := décode_leb128_naturel(flux);
+            ancienne_adresse := machine.address;
             applique_avancée_opération(*machine, operation_advance, infos);
+
+            si machine.address > ancienne_adresse {
+                machine.vue = 0;
+            }
 
             Cliente.exécute_advance_pc(cliente, position_corrigée, operation_advance, machine.address);
         }
@@ -139,7 +148,12 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
             // opcode 255.
             adjusted_opcode := 255 - infos.opcode_base;
             operation_advance := adjusted_opcode / infos.line_range;
+            ancienne_adresse := machine.address;
             applique_avancée_opération(*machine, operation_advance, infos);
+
+            si machine.address > ancienne_adresse {
+                machine.vue = 0;
+            }
 
             Cliente.exécute_const_add_pc(cliente, position_corrigée, operation_advance, machine.address);
         }
@@ -185,8 +199,13 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
 
             Cliente.exécute_op_code_spécial(cliente, position_corrigée, adjusted_opcode, ancienne_adresse, machine.address, line_increment, machine.line);
 
+            si machine.address > ancienne_adresse {
+                machine.vue = 0;
+            }
+
             // 3. Append a row to the matrix using the current values of the state machine registers.
             Cliente.ajoute_ligne_matrice(cliente, *machine);
+            machine.vue += 1;
 
             // 4. Set the basic_block register to “false.”
             machine.basic_block = faux;
