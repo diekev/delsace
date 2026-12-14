@@ -1111,6 +1111,7 @@ Info_Chaine_DWARF :: struct {
 /* Interface pour les clientes de parse_table_debug_line. */
 Interface_Cliente_Debug_Line :: struct {
     débute_parsage :: fonc (données: eini);
+    section_vide :: fonc (données: eini);
     débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line);
 
     débute_file_name_table :: fonc (données: eini, infos: *Info_File_Name_Table) -> IndexageTranche;
@@ -1149,13 +1150,18 @@ parse_table_debug_line :: fonc (fichier: *FichierELF, applique_réadressage: boo
     section_debug_line_str := trouve_section(fichier, ".debug_line_str");
 
     si section_debug_line {
-        Cliente.débute_parsage(*résultat);
-
         si applique_réadressage {
             applique_réadressage_sur_section(fichier, section_debug_line);
         }
 
         données_section_debug_line := donne_données_section(fichier, section_debug_line);
+
+        si données_section_debug_line {
+            Cliente.débute_parsage(*résultat);
+        }
+        sinon {
+            Cliente.section_vide(*résultat);
+        }
 
         debug_line := crée_flux_octets(données_section_debug_line);
         diffère détruit(debug_line);
@@ -1458,6 +1464,10 @@ Cliente_Table_Debug_Line :: struct {
     {
         cliente := données comme *Cliente_Table_Debug_Line;
         cliente.résultat_ = loge(TableDebugLine);
+    }
+
+    section_vide :: fonc (données: eini @inutilisée)
+    {
     }
 
     débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line)
