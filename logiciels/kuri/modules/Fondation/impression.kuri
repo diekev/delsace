@@ -452,7 +452,11 @@ imprime_nombre_entier :: fonc (enchaineuse: *Enchaineuse, format: FormatEntier) 
         }
     }
 
-    si format.ajoute_préfixe_base {
+    //              valeur = 0 | valeur != 0
+    //  omets vrai  faux       | vrai
+    //  omets faux  vrai       | vrai
+
+    si format.ajoute_préfixe_base && (valeur != 0 || !format.omets_préfixe_si_zéro) {
         préfixe_base := "";
         si format.base == 2 {
             si format.préfixe_base_majuscule {

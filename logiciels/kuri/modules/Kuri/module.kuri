@@ -451,6 +451,7 @@ FormatEntier :: struct {
     base := 10;
     séparation := 0;
     nombre_minimum_de_caractères := 0;
+    omets_préfixe_si_zéro := faux;
     ajoute_préfixe_base := faux;
     préfixe_base_majuscule := faux;
 }
