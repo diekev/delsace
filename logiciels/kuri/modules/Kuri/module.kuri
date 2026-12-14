@@ -450,6 +450,9 @@ FormatEntier :: struct {
     nombre_zéros := 0;
     base := 10;
     séparation := 0;
+    nombre_minimum_de_caractères := 0;
+    ajoute_préfixe_base := faux;
+    préfixe_base_majuscule := faux;
 }
 
 donne_format_entier_contexte :: fonc (valeur: eini) -> FormatEntier

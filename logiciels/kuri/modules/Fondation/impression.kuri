@@ -401,6 +401,15 @@ imprime_n64_base_n :: fonc (enchaineuse: *Enchaineuse, v: n64, format: FormatEnt
 
     taille := indice_fin - indice_début;
 
+    si taille < format.nombre_minimum_de_caractères && format.nombre_minimum_de_caractères <= 64 {
+        pour format.nombre_minimum_de_caractères - taille {
+            résultat[indice_début] = '0';
+            indice_début -= 1;
+        }
+
+        taille = format.nombre_minimum_de_caractères;
+    }
+
     si format.séparation != 0 {
         pour i dans 0 ... taille - 1 {
             si i != 0 && ((taille - i) % format.séparation) == 0 {
@@ -441,6 +450,36 @@ imprime_nombre_entier :: fonc (enchaineuse: *Enchaineuse, format: FormatEntier) 
         pour format.nombre_zéros {
             ajoute_au_tampon(enchaineuse, '0');
         }
+    }
+
+    si format.ajoute_préfixe_base {
+        préfixe_base := "";
+        si format.base == 2 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0B";
+            }
+            sinon {
+                préfixe_base = "0b";
+            }
+        }
+        sinon si format.base == 8 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0O";
+            }
+            sinon {
+                préfixe_base = "0o";
+            }
+        }
+        sinon si format.base == 16 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0X";
+            }
+            sinon {
+                préfixe_base = "0x";
+            }
+        }
+
+        ajoute_au_tampon(enchaineuse, préfixe_base);
     }
 
     imprime_n64_base_n(enchaineuse, valeur, format);
