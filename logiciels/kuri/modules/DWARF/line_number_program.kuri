@@ -79,6 +79,8 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
         sinon si opcode == DW_LNS_copy {
             // The DW_LNS_copy opcode takes no operands.
 
+            Cliente.exécute_copy(cliente, position_corrigée, machine.vue);
+
             // It appends a row to the matrix using the current values of the state machine registers.
             Cliente.ajoute_ligne_matrice(cliente, *machine);
             machine.vue += 1;
@@ -89,8 +91,6 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
             machine.basic_block = faux;
             machine.prologue_end = faux;
             machine.epilogue_begin = faux;
-
-            Cliente.exécute_copy(cliente, position_corrigée);
         }
         sinon si opcode == DW_LNS_advance_pc {
             // The DW_LNS_advance_pc opcode takes a single unsigned LEB128 operand
@@ -197,11 +197,11 @@ exécute_line_number_program :: fonc (flux: *FluxOctetsMémoire, cliente: *$Clie
             ancienne_adresse := machine.address;
             applique_avancée_opération(*machine, operation_advance, infos);
 
-            Cliente.exécute_op_code_spécial(cliente, position_corrigée, adjusted_opcode, ancienne_adresse, machine.address, line_increment, machine.line);
-
             si machine.address > ancienne_adresse {
                 machine.vue = 0;
             }
+
+            Cliente.exécute_op_code_spécial(cliente, position_corrigée, adjusted_opcode, ancienne_adresse, machine.address, line_increment, machine.line, machine.vue);
 
             // 3. Append a row to the matrix using the current values of the state machine registers.
             Cliente.ajoute_ligne_matrice(cliente, *machine);

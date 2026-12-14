@@ -1132,14 +1132,14 @@ Interface_Cliente_Debug_Line :: struct {
     exécute_end_sequence :: fonc (données: eini, décalage: z64);
     exécute_set_address :: fonc (données: eini, décalage: z64, new_address: n64);
     exécute_set_discriminator :: fonc (données: eini, décalage: z64, opérande: n64);
-    exécute_copy :: fonc (données: eini, décalage: z64);
+    exécute_copy :: fonc (données: eini, décalage: z64, vue: n64);
     exécute_advance_pc :: fonc (données: eini, décalage: z64, operation_advance: n64, address: n64);
     exécute_advance_line :: fonc (données: eini, décalage: z64, opérande: z64, line: n64);
     exécute_set_file :: fonc (données: eini, décalage: z64, opérande: n64);
     exécute_set_column :: fonc (données: eini, décalage: z64, opérande: n64);
     exécute_negate_stmt :: fonc (données: eini, décalage: z64, opérande: z32);
     exécute_const_add_pc :: fonc (données: eini, décalage: z64, operation_advance: n8, address: n64);
-    exécute_op_code_spécial :: fonc (données: eini, décalage: z64, adjusted_opcode: n8, ancienne_adresse: n64, nouvelle_adresse: n64, line_increment: z64, line: n64);
+    exécute_op_code_spécial :: fonc (données: eini, décalage: z64, adjusted_opcode: n8, ancienne_adresse: n64, nouvelle_adresse: n64, line_increment: z64, line: n64, vue: n64);
 }
 
 parse_table_debug_line :: fonc (fichier: *FichierELF, applique_réadressage: bool, $Cliente: type_de_données) -> Cliente
@@ -1600,7 +1600,7 @@ Cliente_Table_Debug_Line :: struct {
     {
     }
 
-    exécute_copy :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée)
+    exécute_copy :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, vue: n64 @inutilisée)
     {
     }
 
@@ -1628,7 +1628,7 @@ Cliente_Table_Debug_Line :: struct {
     {
     }
 
-    exécute_op_code_spécial :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, adjusted_opcode: n8 @inutilisée, ancienne_adresse: n64 @inutilisée, nouvelle_adresse: n64 @inutilisée, line_increment: z64 @inutilisée, line: n64 @inutilisée)
+    exécute_op_code_spécial :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, adjusted_opcode: n8 @inutilisée, ancienne_adresse: n64 @inutilisée, nouvelle_adresse: n64 @inutilisée, line_increment: z64 @inutilisée, line: n64 @inutilisée, vue: n64 @inutilisée)
     {
     }
 }
