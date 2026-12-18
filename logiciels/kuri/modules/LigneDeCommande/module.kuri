@@ -60,7 +60,6 @@ ValeurEstRenseignée :: struct ($T: type_de_données) #corps_texte {
     // #assert info_de(T).id == GenreInfoType.STRUCTURE
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     infos := info_de(T);
     pour infos.rubriques {
@@ -77,7 +76,6 @@ ValeurEstRenseignée :: struct ($T: type_de_données) #corps_texte {
 toutes_les_valeurs_sont_renseignées :: fonc (valeurs: ValeurEstRenseignée($T)) -> bool
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "résultat := vrai;\n");
 
@@ -299,7 +297,6 @@ InfoArgument :: struct {
 donne_infos_arguments :: fonc ($T: type_de_données) -> []InfoArgument
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     infos := info_de(T);
 

@@ -46,7 +46,6 @@ importe SysFichier;
     pour_chaque_chemin(chemins_modules, *ensemble, ajoute_module);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour ensemble {
         ajoute_au_tampon(*enchaineuse, "importe ", it, ";\n");

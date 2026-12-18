@@ -399,7 +399,6 @@ génère_ipa_cpp :: fonc (génératrice: *GénératriceCodeC, espace: EspaceDeTr
 génère_code_c :: fonc (système_type: *SystèmeTypeC, table_ipa: *TableIPA, chemin: CheminFichier)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "#pragma once\n\n");
@@ -474,7 +473,6 @@ génère_code_source_cpp :: fonc (génératrice: *GénératriceCodeC, chemin: Ch
     ipa := génératrice.ipa;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "#include \"", génératrice.nom_module, ".hh\"\n\n");
@@ -502,7 +500,6 @@ génère_code_cpp :: fonc (génératrice: *GénératriceCodeC, chemin: CheminFic
     système := *génératrice.système_type;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "#pragma once\n\n");
@@ -1244,7 +1241,6 @@ génère_code_entête_table :: fonc (génératrice: *GénératriceCodeC, table_i
     système_type := *génératrice.système_type;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     /* Début du fichier. */
@@ -1332,7 +1328,6 @@ génère_rappel_fonction :: fonc (enchaineuse: *Enchaineuse, système_type: *Sys
 génère_code_source_table :: fonc (génératrice: *GénératriceCodeC, table_ipa: *TableIPA, chemin: CheminFichier)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     /* Début du fichier. */
@@ -1438,7 +1433,6 @@ static void imprime_erreur()
 génère_code_support_kuri :: fonc (espace: EspaceDeTravail, ipa: *IPA, système_type: *SystèmeTypeC)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     /* Types pour les chaines et les tableaux.
      * Pour les tableaux, il est inutile d'avoir des types distincts tant que

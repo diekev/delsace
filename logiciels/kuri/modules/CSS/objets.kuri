@@ -237,7 +237,6 @@ imprime_déclaration :: fonc (déclaration: *DéclarationPropriété)
 donne_chaine_valeur :: fonc (déclaration: *DéclarationPropriété) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_chaine_valeur(*enchaineuse, déclaration);
 

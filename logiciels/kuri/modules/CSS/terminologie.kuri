@@ -593,7 +593,6 @@ initialise_tags :: fonc ()
 génère_fonction_pour_tags :: fonc (pour_impression: bool) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     saufsi pour_impression {
         ajoute_au_tampon(*enchaineuse, "    si terminologie_css_initialisée { retourne; }\n");

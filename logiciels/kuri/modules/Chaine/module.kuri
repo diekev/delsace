@@ -73,7 +73,6 @@ compare_ascii_insensible_à_la_casse :: fonc (chn1: chaine, chn2: chaine) -> boo
 convertis_casse_serpent_pour_interface :: fonc (chn: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     convertis_casse_serpent_pour_interface(*enchaineuse, chn);
 
@@ -397,7 +396,6 @@ fini_par :: fonc (ligne: chaine, motifs: ...chaine) -> bool
 remplace :: fonc (texte: chaine, motif: chaine, par: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pos_motif : z64 = 0;
     répète {
