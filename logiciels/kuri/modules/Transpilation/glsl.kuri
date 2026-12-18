@@ -24,7 +24,6 @@ convertis_vers_glsl :: fonc (espace: EspaceDeTravail, corps: *NoeudCodeCorpsFonc
     }
 
     enchaineuse : Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "void %", entête.nom);
 

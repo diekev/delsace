@@ -883,6 +883,10 @@ NoeudExpression *Simplificatrice::simplifie(NoeudExpression *noeud)
             auto structure = noeud->comme_type_structure();
 
             POUR (structure->rubriques) {
+                if (it.expression_valeur_défaut &&
+                    it.expression_valeur_défaut->est_entête_fonction()) {
+                    continue;
+                }
                 simplifie(it.expression_valeur_défaut);
             }
 
@@ -2454,8 +2458,17 @@ NoeudExpression *Simplificatrice::simplifie_référence_rubrique(
             return ref_rubrique;
         }
 
-        simplifie(rubrique.expression_valeur_défaut);
-        ref_rubrique->substitution = rubrique.expression_valeur_défaut;
+        auto expression = rubrique.expression_valeur_défaut;
+        if (!expression->est_entête_fonction()) {
+            simplifie(rubrique.expression_valeur_défaut);
+        }
+        else {
+            auto référence = assem->crée_référence_déclaration(
+                expression->lexème, expression->comme_entête_fonction());
+            expression = référence;
+        }
+
+        ref_rubrique->substitution = expression;
         if (ref_rubrique->substitution->type->est_type_entier_constant()) {
             ref_rubrique->substitution->type = rubrique.type;
         }

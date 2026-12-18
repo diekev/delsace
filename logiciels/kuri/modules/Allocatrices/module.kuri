@@ -180,7 +180,6 @@ enchaine :: fonc (arène: *Arène_Mémoire, chns: ...chaine) -> chaine
 imprime_chaine :: fonc (arène: *Arène_Mémoire, format: chaine, args: ...eini) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, format, ...args);

@@ -99,7 +99,6 @@ imprime_liste_mémoire :: fonc (allocatrice: *AllocatriceGardée)
     imprime_log("[AllocatriceGardée]", "blocs de mémoire non-libérés !\n");
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     tantque premier != nul {
         entête := entête_depuis_lien(premier);
