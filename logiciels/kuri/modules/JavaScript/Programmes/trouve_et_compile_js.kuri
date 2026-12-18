@@ -25,25 +25,12 @@ principale :: fonc ()
     }
 
     pour fichiers_javascript {
-        sortie := appel_programme_et_donne_sortie("./js", it);
+        sortie := appelle_programme_et_donne_sortie("./js", it);
         diffère déloge(*sortie);
 
         si commence_par(sortie, "SyntaxError") {
             imprimeln("%", it);
             imprimeln("%", sortie);
-        }
-    }
-}
-
-appel_programme_et_donne_sortie :: fonc (programme: chaine, args: ...chaine) -> chaine
-{
-    discr ouvre_canal_de_communication(programme, ...args) {
-        Quelque(canal) {
-            ferme_écriture(*canal);
-            retourne lis(*canal);
-        }
-        sinon {
-            retourne "";
         }
     }
 }

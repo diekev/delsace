@@ -122,7 +122,6 @@ chaine_aléatoire :: fonc (gna: *GNA, alphabet: *Alphabet.Alphabet, taille_min: 
     taille := uniforme(gna, taille_min comme r32, taille_max comme r32) comme z32;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour taille {
         index_r32 := uniforme(gna, min_r32, max_r32);

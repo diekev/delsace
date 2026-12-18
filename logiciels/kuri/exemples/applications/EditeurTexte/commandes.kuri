@@ -3,7 +3,6 @@ importe Compilatrice;
 donne_commande_pour_nom :: fonc (nom: chaine) -> fonc (anonyme: *Anonyme)
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     lexèmes := compilatrice_lèxe_fichier(#chemin_de_ce_fichier);
 

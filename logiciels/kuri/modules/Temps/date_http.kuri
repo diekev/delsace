@@ -238,7 +238,6 @@ imprime_date_http :: fonc (enchaineuse: *Enchaineuse, date: DateHTTP)
 imprime_date_http :: fonc (date: DateHTTP) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     imprime_date_http(*enchaineuse, date);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }

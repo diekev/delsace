@@ -31,7 +31,6 @@ caractères_hex_majuscules :: "0123456789ABCDEF";
 encode_format_url :: fonc (texte: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour texte {
         si est_caractère_réservé_url(it) || est_caractère_nonsûr_url(it) {
@@ -79,7 +78,6 @@ encode_format_url :: fonc (enchaineuse: *Enchaineuse, texte: chaine)
 résoud_échappement_url :: fonc (chn: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     i := 0;
 
@@ -201,7 +199,6 @@ encode_valeur :: fonc (flux_encodage: *FluxEncodage, valeur: eini)
 
             /* À FAIRE : FluxEncodage pour les fonctions de formattage. */
             enchaineuse: Enchaineuse;
-            initialise_enchaineuse(*enchaineuse);
 
             fonction_de_formattage.fonction(*enchaineuse, valeur);
 
@@ -219,7 +216,6 @@ encode_valeur :: fonc (flux_encodage: *FluxEncodage, valeur: eini)
 encode_format_url :: fonc (valeur: eini) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     flux := crée_flux_encodage_url_pour_enchaineuse(*enchaineuse);
     requiers_esperluette := faux;
