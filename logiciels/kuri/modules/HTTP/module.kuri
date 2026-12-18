@@ -256,7 +256,6 @@ Politique_De_Cache :: énum {
 écris_réponse :: fonc (prise: *Prise, message: *Message_Serveuse_HTTP)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     serveuse := accède_serveuse(prise.contexte_, Serveuse_HTTP);

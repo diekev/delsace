@@ -26,7 +26,6 @@ SDT :: struct ($T: type_de_données) #corps_texte {
     #assert info_de(T).id == GenreInfoType.STRUCTURE;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     infos := info_de(T);
 
@@ -44,7 +43,6 @@ MasqueSDT :: struct ($T: type_de_données) #corps_texte {
     #assert info_de(T).id == GenreInfoType.STRUCTURE;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     infos := info_de(T);
 
@@ -61,7 +59,6 @@ redimensionne :: fonc (structure: *SDT($T), nombre_d_éléments: z64)
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "tableau_redimensionne(*structure.", it.nom, ", nombre_d_éléments);\n");
@@ -81,7 +78,6 @@ donne_élément :: fonc (structure: *SDT($T), indice: z64) -> T
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "résultat: T = ---;\n");
 
@@ -100,7 +96,6 @@ donne_élément :: fonc (structure: *SDT($T), indice: z64, masque: MasqueSDT(T))
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "résultat: T;\n");
 
@@ -121,7 +116,6 @@ définis_élément :: fonc (structure: *SDT($T), indice: z64, élément: T)
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "structure.", it.nom, "[indice] = élément.", it.nom, ";\n");
@@ -136,7 +130,6 @@ définis_élément :: fonc (structure: *SDT($T), indice: z64, élément: T, masq
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "si masque.", it.nom, " {\n");
@@ -153,7 +146,6 @@ ajoute :: fonc (structure: *SDT($T), élément: T)
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "tableau_ajoute(*structure.", it.nom, ", élément.", it.nom, ");\n");
@@ -168,7 +160,6 @@ réinitialise :: fonc (structure: *SDT($T))
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "structure.", it.nom, ".taille = 0;\n");
@@ -183,7 +174,6 @@ détruit_données :: fonc (structure: *SDT($T))
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "déloge(*structure.", it.nom, ");\n");
@@ -198,7 +188,6 @@ copie :: fonc (structure: *SDT($T))
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour rubriques_sdt(infos) {
         ajoute_au_tampon(*enchaineuse, "déloge(*structure.", it.nom, ");\n");
@@ -213,7 +202,6 @@ donne_taille :: fonc (structure: SDT($T)) -> z64
     infos := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "résultat: z64;\n");
 
