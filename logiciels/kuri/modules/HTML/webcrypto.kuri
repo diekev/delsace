@@ -50,7 +50,6 @@ génère_un_uuid_aléatoire :: fonc () -> UUID
     //     ».
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     encode_hexadécimal_minuscule(*enchaineuse, bytes[0]);
     encode_hexadécimal_minuscule(*enchaineuse, bytes[1]);

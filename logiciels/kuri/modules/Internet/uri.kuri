@@ -428,7 +428,6 @@ est_valide :: fonc (uri: URI) -> bool
 recompose_uri :: fonc (uri: *URI) -> chaine
 {
     résultat: Enchaineuse;
-    initialise_enchaineuse(*résultat);
 
     si uri.schéma_est_défini {
         ajoute_au_tampon(*résultat, uri.schéma, ":");
@@ -554,7 +553,6 @@ chemin_url_avec_paramètres :: fonc (chemin: chaine, paramètres: eini) -> chain
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, chemin);
 
@@ -660,7 +658,6 @@ crée_uri_absolu :: fonc (base: URI, relatif: URI, relativité: RelativitéURI) 
             diffère déloge(*morceaux_base);
 
             enchaineuse: Enchaineuse;
-            initialise_enchaineuse(*enchaineuse);
 
             pour 0 ... morceaux_base.taille - 2 {
                 ajoute_au_tampon(*enchaineuse, "/", morceaux_base[it]);
@@ -684,7 +681,6 @@ crée_uri_absolu :: fonc (base: URI, relatif: URI, relativité: RelativitéURI) 
             diffère déloge(*morceaux_base);
 
             enchaineuse: Enchaineuse;
-            initialise_enchaineuse(*enchaineuse);
 
             pour 0 ... morceaux_base.taille - 3 {
                 ajoute_au_tampon(*enchaineuse, "/", morceaux_base[it]);
@@ -708,7 +704,6 @@ crée_uri_absolu :: fonc (base: URI, relatif: URI, relativité: RelativitéURI) 
             diffère déloge(*morceaux_base);
 
             enchaineuse: Enchaineuse;
-            initialise_enchaineuse(*enchaineuse);
 
             pour 0 ... morceaux_base.taille - 2 {
                 ajoute_au_tampon(*enchaineuse, "/", morceaux_base[it]);

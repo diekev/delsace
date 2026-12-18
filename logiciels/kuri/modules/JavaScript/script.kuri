@@ -354,7 +354,6 @@ global_declaration_instantiation :: fonc (realm: *Realm, script: *NoeudScript, e
 crée_erreur_de_compilation :: fonc (realm: *Realm, message: chaine, position: PositionSource) -> *SyntaxError
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ligne := position.texte_ligne;
 

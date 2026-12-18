@@ -65,7 +65,6 @@ principale :: fonc ()
     //imprime(uri, '\n', '\n')
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "GET ");
     ajoute_au_tampon(*enchaineuse, uri.chemin);

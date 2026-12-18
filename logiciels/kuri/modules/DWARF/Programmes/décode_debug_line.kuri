@@ -1,0 +1,318 @@
+importe Chaine;
+importe DWARF;
+importe ELF;
+importe Fondation;
+importe LigneDeCommande;
+importe Numérique;
+importe Processus;
+importe SysFichier;
+
+/*
+
+Blender 67abc984492 source/blender/blenkernel/intern/ocean_spectrum.cc.o
+   readelf: Avertissement : Liste de nom de fichiers corrompue
+
+source/blender/blenkernel/intern/blender_project_config.cc.o
+source/blender/blenkernel/intern/recents.cc.o
+    readelf: Avertissement : Incapable d'appliquer le type de réadressage non supporté 21 à la section .debug_info
+
+*/
+
+principale :: fonc ()
+{
+    chemin := parse_argument_chemin();
+    saufsi chemin {
+        exit(1);
+    }
+
+    chemins: [..]chaine;
+    diffère déloge_tableau_et_ses_éléments(*chemins);
+
+    si est_un_dossier(CheminFichier(chemin)) {
+        donne_chemins_du_dossier(chemin, *chemins);
+    }
+    sinon {
+        tableau_ajoute(*chemins, copie_chaine(chemin));
+    }
+
+    fichiers_différents: [..]chaine;
+    diffère déloge(*fichiers_différents);
+
+    pour chemins {
+        imprimeln("[% / %] Traitement de : %", indice_it + 1, chemins.taille, it);
+        _, contenu := contenu_fichier_binaire(it);
+        diffère déloge(*contenu);
+
+        fichier := crée_fichier_elf(contenu);
+
+        cliente := parse_table_debug_line(*fichier, vrai, Décodage_Debug_Line);
+        résultat := chaine_depuis_enchaineuse(*cliente.enchaineuse);
+
+        sortie_readelf := appelle_programme_et_donne_sortie("readelf", "-wL", it);
+
+        saufsi sortie_readelf == résultat {
+            chemin_résultat := "/tmp/decode_read_line.txt";
+            chemin_readelf := "/tmp/decode_read_line_readelf.txt";
+
+            saufsi écris_fichier_entier(chemin_résultat, résultat) {
+                imprimeln("Impossible d'écrire '%'", chemin_résultat);
+                exit(1);
+            }
+
+            saufsi écris_fichier_entier(chemin_readelf, sortie_readelf) {
+                imprimeln("Impossible d'écrire '%'", chemin_readelf);
+                exit(1);
+            }
+
+            // imprimeln("Les sorties ne sont pas les mêmes pour '%' !", it);
+
+            // _ := exécute_commande_externe("diff", chemin_résultat, chemin_readelf);
+            // exit(1);
+
+            tableau_ajoute(*fichiers_différents, it);
+        }
+    }
+
+    pour fichiers_différents {
+        imprimeln("Les sorties ne sont pas les mêmes pour '%' !", it);
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/** \nom Décodage_Debug_Line
+ * Imprime le contenu du programme de numéro de ligne de la section .debug_line.
+ * Similaire à readelf -wL FICHIER.
+ * \{ */
+
+Décodage_Debug_Line :: struct {
+    enchaineuse: Enchaineuse;
+    entry_formats: [..]FileEntryFormat;
+    file_entries: [..]FileEntry;
+    directories: [..]chaine;
+    première_ligne := vrai;
+
+    débute_parsage :: fonc (données: eini)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "Contenu de la section .debug_line :\n\n");
+    }
+
+    section_vide :: fonc (données: eini)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "\nLa section « .debug_line » n'a aucune donnée de débug.\n");
+    }
+
+    débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line @inutilisée)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        cliente.directories.taille = 0;
+        cliente.file_entries.taille = 0;
+        cliente.première_ligne = vrai;
+    }
+
+    débute_directory_table :: fonc (données: eini @inutilisée, infos: *Info_Directory_Table @inutilisée) -> IndexageTranche
+    {
+        retourne IndexageTranche();
+    }
+
+    ajoute_directory :: fonc (données: eini, info: Info_Chaine_DWARF)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        tableau_ajoute(*cliente.directories, info.valeur);
+    }
+
+    termine_directory_table :: fonc (données: eini @inutilisée, directories: IndexageTranche @inutilisée)
+    {
+    }
+
+    débute_file_name_table :: fonc (données: eini @inutilisée, infos: *Info_File_Name_Table @inutilisée) -> IndexageTranche
+    {
+        retourne IndexageTranche();
+    }
+
+    ajoute_file_entry :: fonc (données: eini, entry: FileEntry, info: Info_Chaine_DWARF @inutilisée)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        tableau_ajoute(*cliente.file_entries, entry);
+    }
+
+    termine_file_name_table :: fonc (données: eini, file_names: IndexageTranche @inutilisée)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "%:\n", cliente.file_entries[0].path_name);
+
+        si cliente.file_entries {
+            ajoute_au_tampon(*cliente.enchaineuse, "Nom fichier                      Num ligne      Adresse début       Vue     Stmt\n");
+        }
+    }
+
+    débute_tranche_entry_format :: fonc (données: eini) -> IndexageTranche
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        résultat: IndexageTranche;
+        résultat.premier = cliente.entry_formats.taille;
+        retourne résultat;
+    }
+
+    ajoute_entry_format :: fonc (données: eini, entry: FileEntryFormat)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        tableau_ajoute(*cliente.entry_formats, entry);
+    }
+
+    termine_tranche_entry_format :: fonc (données: eini, indexage: IndexageTranche) -> []FileEntryFormat
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        indexage.un_après_dernier = cliente.entry_formats.taille;
+        retourne donne_tranche(cliente.entry_formats, indexage);
+    }
+
+    /* Exécution du programme de lignes. */
+
+    ajoute_ligne_matrice :: fonc (données: eini, machine: *StateMachine)
+    {
+        si machine.file == 0 {
+            retourne;
+        }
+
+        cliente := données comme *Décodage_Debug_Line;
+
+        si cliente.première_ligne {
+            cliente.première_ligne = faux;
+        }
+
+        file_entry := cliente.file_entries[machine.file];
+        file_name := file_entry.path_name;
+
+        /* Nom fichier */
+        /* readelf a une taille max de 35 caractères. */
+        TAILLE_MAX_NOM_FICHIER :: 35;
+
+        si file_name.taille <= TAILLE_MAX_NOM_FICHIER {
+            ajoute_au_tampon(*cliente.enchaineuse, file_name);
+            imprime_espaces(*cliente.enchaineuse, 31 - file_name.taille);
+        }
+        sinon {
+            file_name = avance(file_name, file_name.taille - TAILLE_MAX_NOM_FICHIER);
+            ajoute_au_tampon(*cliente.enchaineuse, file_name);
+        }
+        ajoute_au_tampon(*cliente.enchaineuse, "  ");
+
+        /* Num ligne */
+        si machine.end_sequence {
+            imprime_espaces(*cliente.enchaineuse, 10);
+            ajoute_au_tampon(*cliente.enchaineuse, "-");
+        }
+        sinon {
+            imprime_espaces(*cliente.enchaineuse, 11 - magnitude_décimale(machine.line) comme z64);
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%", machine.line);
+        }
+        ajoute_au_tampon(*cliente.enchaineuse, "  ");
+
+        /* Adresse */
+        nombre_de_caractères := magnitude_hexadécimale(machine.address) comme z64;
+        si machine.address != 0 {
+            nombre_de_caractères += 2;
+        }
+        imprime_espaces(*cliente.enchaineuse, 18 - nombre_de_caractères);
+
+        si machine.address != 0 {
+            ajoute_au_tampon(*cliente.enchaineuse, "0x");
+        }
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.base = 16;
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%", machine.address);
+        }
+
+        saufsi machine.end_sequence {
+            /* Vue */
+            si machine.vue {
+                imprime_espaces(*cliente.enchaineuse, 8 - magnitude_décimale(machine.vue) comme z64);
+                imprime_dans_enchaineuse(*cliente.enchaineuse, "%", machine.vue);
+            }
+            sinon {
+                ajoute_au_tampon(*cliente.enchaineuse, "        ");
+            }
+
+            si machine.is_stmt {
+                ajoute_au_tampon(*cliente.enchaineuse, "       x");
+            }
+        }
+
+        ajoute_au_tampon(*cliente.enchaineuse, "\n");
+
+        si machine.end_sequence {
+            ajoute_au_tampon(*cliente.enchaineuse, "\n");
+        }
+    }
+
+    débute_exécution_line_number_program :: fonc (données: eini @inutilisée)
+    {
+    }
+
+    termine_exécution_line_number_program :: fonc (données: eini)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "\n");
+    }
+
+    exécute_end_sequence :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée)
+    {
+    }
+
+    exécute_set_address :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, new_address: n64 @inutilisée)
+    {
+    }
+
+    exécute_set_discriminator :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: n64 @inutilisée)
+    {
+    }
+
+    exécute_copy :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, vue: n64 @inutilisée)
+    {
+    }
+
+    exécute_advance_pc :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, operation_advance: n64 @inutilisée, address: n64 @inutilisée)
+    {
+    }
+
+    exécute_advance_line :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: z64 @inutilisée, line: n64 @inutilisée)
+    {
+    }
+
+    exécute_set_file :: fonc (données: eini, décalage: z64 @inutilisée, opérande: n64)
+    {
+        cliente := données comme *Décodage_Debug_Line;
+        file_entry := cliente.file_entries[opérande];
+        file_name := file_entry.path_name;
+        directory := cliente.directories[file_entry.directory];
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "\n%/%:\n", directory, file_name);
+    }
+
+    exécute_set_column :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: n64 @inutilisée)
+    {
+    }
+
+    exécute_negate_stmt :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: z32 @inutilisée)
+    {
+    }
+
+    exécute_const_add_pc :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, operation_advance: n8 @inutilisée, address: n64 @inutilisée)
+    {
+    }
+
+    exécute_op_code_spécial :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, adjusted_opcode: n8 @inutilisée, ancienne_adresse: n64 @inutilisée, nouvelle_adresse: n64 @inutilisée, line_increment: z64 @inutilisée, line: n64 @inutilisée, vue: n64 @inutilisée)
+    {
+    }
+}
+
+imprime_espaces :: fonc (enchaineuse: *Enchaineuse, nombre: z64)
+{
+    pour nombre {
+        ajoute_au_tampon(enchaineuse, " ");
+    }
+}
+
+/** \} */
