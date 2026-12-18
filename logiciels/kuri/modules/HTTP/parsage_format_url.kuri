@@ -161,7 +161,6 @@ Chaines_Parsées :: struct ($T: type_de_données) #corps_texte {
     info := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     si info.rubriques.taille == 0 {
         ajoute_au_tampon(*enchaineuse, "Alors que j'exécute le #corps_texte de Données_Résultat, j'ai obtenu un type sans rubrique : ");
@@ -272,7 +271,6 @@ Données_Résultat :: struct ($T: type_de_données) #corps_texte {
     info := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     si info.rubriques.taille == 0 {
         ajoute_au_tampon(*enchaineuse, "Alors que j'exécute le #corps_texte de Données_Résultat, j'ai obtenu un type sans rubrique : ");
@@ -296,7 +294,6 @@ tous_les_champs_sont_renseignés :: fonc (données: Données_Résultat($T)) -> b
     info := info_de(T);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour info.rubriques {
         ajoute_au_tampon(*enchaineuse, "si !données.", it.nom, "{\n");

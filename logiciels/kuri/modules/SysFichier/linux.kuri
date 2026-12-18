@@ -807,7 +807,6 @@ système_chemin_destination_pour_suppression :: fonc (chemin_corbeille: CheminFi
 système_écris_fichier_info_corbeille :: fonc (chemin_fichier_info: CheminFichier, chemin_à_supprimer: CheminFichier) -> Optionnel(ErreurFichier)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "[Trash Info]\n");

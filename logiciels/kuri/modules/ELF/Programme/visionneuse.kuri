@@ -103,6 +103,8 @@ principale :: fonc ()
         marque := donne_marque_stockage_temporaire();
         diffère définis_marque_stockage_temporaire(marque);
 
+        rends_contexte_gl_actif(fenêtre);
+
         dessine_fenêtre(*visionneuse, largeur, hauteur);
 
         permute_tampons_fenêtre(fenêtre);
@@ -1368,7 +1370,6 @@ donne_tabuleuse_note :: fonc (fichier: *Fichier_Ouvert, fonte: *Fonte, tabuleuse
                 }
                 sinon si note.n_type == NT_GNU_PROPERTY_TYPE_0 {
                     enchaineuse: Enchaineuse;
-                    initialise_enchaineuse(*enchaineuse);
 
                     mots: []n32;
                     mots.données = desc.caractères comme *n32;
@@ -1793,7 +1794,7 @@ donne_tabuleuse_debug_line :: fonc (fichier: *Fichier_Ouvert, fonte: *Fonte, tab
         initialise_tabuleuse(tabuleuse, "Version");
 
         pour table.tables {
-            ajoute_ligne(tabuleuse, it.version);
+            ajoute_ligne(tabuleuse, it.infos.version);
         }
 
         initialise_tailles_max_colonnes(tabuleuse, fonte);

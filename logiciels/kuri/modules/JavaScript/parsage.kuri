@@ -1093,7 +1093,6 @@ crée_chaine_échappement_résolu :: fonc (chn: chaine) -> ECMAString
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     début := chn.caractères;
     fin := chn.caractères + chn.taille;
