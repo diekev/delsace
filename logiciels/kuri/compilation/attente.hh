@@ -319,7 +319,7 @@ struct Attente {
     static Attente sur_ajoute_contexte(UnitéCompilation *unité,
                                        NoeudExpressionRubrique const *rubrique)
     {
-        assert(type);
+        assert(rubrique);
         return AttenteSurAjouteContexte{Info_Attente_Ajoute_Contexte{unité, rubrique}};
     }
 

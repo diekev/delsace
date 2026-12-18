@@ -307,7 +307,6 @@ rapporte_erreur :: fonc (syntaxeuse: *Syntaxeuse, message: chaine)
     avance(syntaxeuse);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     lexème := données(syntaxeuse);
 

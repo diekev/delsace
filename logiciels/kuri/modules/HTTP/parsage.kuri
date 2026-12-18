@@ -4,7 +4,6 @@
 entier_vers_chaine :: fonc (entier: z64) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, entier);
 

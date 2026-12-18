@@ -267,7 +267,6 @@ opérateur * :: (p1: Probabilité, n: n64) -> Probabilité
 chaine_depuis_probabilité :: fonc (p: Probabilité) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "%.", p.unité);
 
