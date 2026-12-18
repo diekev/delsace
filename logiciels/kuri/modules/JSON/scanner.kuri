@@ -127,7 +127,6 @@ rapporte_erreur :: fonc (scanner: *ScannerJSON, type_erreur: TypeErreur, format:
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, format, ...args);
 

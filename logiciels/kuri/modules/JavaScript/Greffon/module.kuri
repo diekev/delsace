@@ -86,7 +86,6 @@ génère_fonction_visite :: fonc (greffon: *GreffonJS, infos: *InfoTypeStructure
     // }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     traversée: [..]*InfoTypeStructure;
     diffère déloge(*traversée);

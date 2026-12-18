@@ -325,7 +325,6 @@ donne_chaine_impression_arbre :: fonc (arbre: *ArbreDeDisposition) -> chaine
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_arbre(*enchaineuse, arbre.racine, 0);
 
@@ -2246,7 +2245,6 @@ donne_élément_récursif :: fonc (box: *Box) -> *HTML.Element
 imprime_élément :: fonc (box: *Box, message := "", récursif := faux)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_élément(*enchaineuse, box, message, récursif);

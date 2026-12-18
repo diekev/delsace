@@ -55,10 +55,8 @@ principale :: fonc ()
     table_des_types: TableDeHachage(chaine, chaine);
 
     enchaineuse_type: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse_type);
 
     texte_déclaration_type: Enchaineuse;
-    initialise_enchaineuse(*texte_déclaration_type);
 
     types_gl := [
         "GLbitfield",
@@ -183,7 +181,6 @@ principale :: fonc ()
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "/* stats-code ignore fichier */\n\n");
@@ -198,7 +195,6 @@ principale :: fonc ()
     // Parsage et export des typedefs.
 
     texte_typedefs: Enchaineuse;
-    initialise_enchaineuse(*texte_typedefs);
 
     si nom_fichier == "glx.xml" {
         ajoute_au_tampon(*texte_typedefs, "typedef int XID;\n");

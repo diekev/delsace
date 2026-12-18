@@ -96,7 +96,6 @@ initialise_terminologie :: fonc ()
 génère_fonction_pour_tags :: fonc () -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "    si terminologie_initialisée { retourne; }\n");
     ajoute_au_tampon(*enchaineuse, "    terminologie_initialisée = vrai;\n");

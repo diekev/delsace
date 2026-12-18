@@ -238,7 +238,6 @@ convertis_vers_chaine :: fonc (chn: ChaineUTF16) -> chaine
     // À FAIRE(langage) : la compilation n'attend pas sur les messages
     // retourne imprime_chaine("%", chn)
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     flux_sortie := crée_flux_sortie(*enchaineuse);
     formatte_chaine_utf16(*chn, *flux_sortie);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
@@ -1119,7 +1118,6 @@ compare_chaine_utf16_unique :: fonc (a1: ChaineUTF16Unique, a2: ChaineUTF16Uniqu
 enchaine :: fonc (chns: ...ChaineUTF16Unique) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     pour chns {
         ajoute_au_tampon(*enchaineuse, it);
     }
