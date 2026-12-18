@@ -458,7 +458,6 @@ console_rafraichis_écran :: fonc () -> rien
     éditeur_défile(*E);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "\x1b[?25l\x1b[H");

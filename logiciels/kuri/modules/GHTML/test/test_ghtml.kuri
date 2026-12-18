@@ -57,7 +57,6 @@ ancien_test :: fonc ()
     données_génération.valeur = données_page;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     erreur_ := génère_page(*données_génération, racine, *enchaineuse);
 
