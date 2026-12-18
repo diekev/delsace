@@ -52,7 +52,6 @@ convertis_vers_chaine :: fonc (chn: ChaineUTF32) -> chaine
     // À FAIRE(langage) : la compilation n'attend pas sur les messages
     // retourne imprime_chaine("%", chn)
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     séquence: [4]n8;
     pour chn.points_de_code {
         taille := point_de_code_vers_utf8(it, séquence.données);
@@ -287,7 +286,6 @@ donne_chaine_statique :: fonc (chn: ChaineUTF32) -> Chaine_UTF32_Statique
 convertis_vers_chaine :: fonc (chn: Chaine_UTF32_Statique) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     séquence: [4]n8;
     pour chn.points_de_code {

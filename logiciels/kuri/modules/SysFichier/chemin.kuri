@@ -287,7 +287,6 @@ chemin_relatif_à :: fonc (chemin_cible: CheminFichier, chemin_racine: CheminFic
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     tantque !est_vide(*pile_résultat) {
         ajoute_au_tampon(*enchaineuse, dépile(*pile_résultat));

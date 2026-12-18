@@ -877,7 +877,6 @@ rappel_quand_ouverture_prise :: fonc (prise: *Prise, est_client: bool @inutilis�
     données_prise.début_requête = maintenant_précis();
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     uri := donne_url_courant(données_prise.requête);
 

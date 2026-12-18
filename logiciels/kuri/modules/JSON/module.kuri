@@ -59,7 +59,6 @@ donne_ligne_pour_erreur :: fonc (e: *Erreur, script: chaine) -> LignePourErreur
 chaine_json_depuis_struct :: fonc (arg: eini) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_valeur_json(*enchaineuse, arg);
 
