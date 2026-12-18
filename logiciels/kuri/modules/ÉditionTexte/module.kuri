@@ -124,7 +124,6 @@ donne_tampon_texte_natif :: fonc (éditrice: *Éditrice_Texte) -> chaine
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour éditrice.lignes {
         ajoute_au_tampon(*enchaineuse, it);

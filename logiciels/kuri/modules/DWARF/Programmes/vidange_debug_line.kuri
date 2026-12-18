@@ -1,0 +1,358 @@
+importe Chaine;
+importe DWARF;
+importe ELF;
+importe Fondation;
+importe LigneDeCommande;
+importe Numérique;
+importe Processus;
+importe SysFichier;
+
+principale :: fonc ()
+{
+    chemin := parse_argument_chemin();
+    saufsi chemin {
+        exit(1);
+    }
+
+    chemins: [..]chaine;
+    diffère déloge_tableau_et_ses_éléments(*chemins);
+
+    si est_un_dossier(CheminFichier(chemin)) {
+        donne_chemins_du_dossier(chemin, *chemins);
+    }
+    sinon {
+        tableau_ajoute(*chemins, copie_chaine(chemin));
+    }
+
+    fichiers_différents: [..]chaine;
+    diffère déloge(*fichiers_différents);
+
+    pour chemins {
+        imprimeln("[% / %] Traitement de : %", indice_it + 1, chemins.taille, it);
+        _, contenu := contenu_fichier_binaire(it);
+        diffère déloge(*contenu);
+
+        fichier := crée_fichier_elf(contenu);
+
+        cliente := parse_table_debug_line(*fichier, vrai, Vidangeage_Debug_Line);
+        résultat := chaine_depuis_enchaineuse(*cliente.enchaineuse);
+
+        sortie_readelf := appelle_programme_et_donne_sortie("readelf", "-wl", it);
+
+        saufsi sortie_readelf == résultat {
+            chemin_résultat := "/tmp/vidange_read_line.txt";
+            chemin_readelf := "/tmp/vidange_read_line_readelf.txt";
+
+            saufsi écris_fichier_entier(chemin_résultat, résultat) {
+                imprimeln("Impossible d'écrire '%'", chemin_résultat);
+                exit(1);
+            }
+
+            saufsi écris_fichier_entier(chemin_readelf, sortie_readelf) {
+                imprimeln("Impossible d'écrire '%'", chemin_readelf);
+                exit(1);
+            }
+
+            // imprimeln("Les sorties ne sont pas les mêmes pour '%' !", it);
+
+            // _ := exécute_commande_externe("diff", chemin_résultat, chemin_readelf);
+            // exit(1);
+
+            tableau_ajoute(*fichiers_différents, it);
+        }
+    }
+
+    pour fichiers_différents {
+        imprimeln("Les sorties ne sont pas les mêmes pour '%' !", it);
+    }
+}
+
+/* ------------------------------------------------------------------------- */
+/** \nom Vidangeage_Debug_Line
+ * Imprime le contenu de débogage de la section .debug_line.
+ * Similaire à readelf -wL FICHIER.
+ * \{ */
+
+Vidangeage_Debug_Line :: struct {
+    enchaineuse: Enchaineuse;
+    entry_formats: [..]FileEntryFormat;
+    nombre_de_fichiers: z64;
+    nombre_de_répertoires: z64;
+
+    débute_parsage :: fonc (données: eini)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "Vidange du contenu de débogage de la section .debug_line :\n\n");
+    }
+
+    section_vide :: fonc (données: eini @inutilisée)
+    {
+    }
+
+    débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Offset:                      %\n", infos.décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Longueur:                    %\n", infos.unit_length);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Version DWARF:                      %\n", infos.version);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Taille d'adresse (octets):          %\n", infos.address_size);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Sélecteur de segment (octets):      %\n", infos.segment_selector_size);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Longueur du prologue:               %\n", infos.header_length);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Longueur minimale des instructions: %\n", infos.minimum_instruction_length);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Maximum d'Ops par Instruction:      %\n", infos.maximum_operations_per_instruction);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Valeur initiale de « is_stmt »:     %\n", infos.default_is_stmt);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Ligne de base:                      %\n", infos.line_base);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Ligne d'étendue:                    %\n", infos.line_range);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  Code op Base:                       %\n", infos.opcode_base);
+
+        ajoute_au_tampon(*cliente.enchaineuse, "\n Codes op:\n");
+        pour infos.standard_opcode_lengths {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "  Code op % a % argument\n", indice_it + 1, it);
+        }
+    }
+
+    débute_file_name_table :: fonc (données: eini, infos: *Info_File_Name_Table) -> IndexageTranche
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        cliente.nombre_de_fichiers = 0;
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "\n Le File Name Table (décalage %, ", infos.décalage);
+        }
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "lignes %, colonnes %) :\n", infos.file_names_count, infos.file_name_entry_format_count);
+        ajoute_au_tampon(*cliente.enchaineuse, "  Entrée\tRép\tNom\n");
+
+        retourne IndexageTranche();
+    }
+
+    ajoute_file_entry :: fonc (données: eini, entry: FileEntry, info: Info_Chaine_DWARF)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  %\t%\t(chaîne de ligne indirecte, décalage: ", cliente.nombre_de_fichiers, entry.directory);
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%", info.décalage);
+        }
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "): %\n", entry.path_name);
+
+        cliente.nombre_de_fichiers += 1;
+    }
+
+    termine_file_name_table :: fonc (données: eini @inutilisée, file_names: IndexageTranche @inutilisée)
+    {
+    }
+
+    débute_directory_table :: fonc (données: eini, infos: *Info_Directory_Table) -> IndexageTranche
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        cliente.nombre_de_répertoires = 0;
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "\n Le Directory Table (décalage %, ", infos.décalage);
+        }
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "lignes %, colonnes %) :\n", infos.directories_count, infos.directory_entry_format_count);
+        ajoute_au_tampon(*cliente.enchaineuse, "  Entrée\tNom\n");
+
+        retourne IndexageTranche();
+    }
+
+    ajoute_directory :: fonc (données: eini, info: Info_Chaine_DWARF)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "  %\t(chaîne de ligne indirecte, décalage: ", cliente.nombre_de_répertoires);
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%", info.décalage);
+        }
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "): %\n", info.valeur);
+
+        cliente.nombre_de_répertoires += 1;
+    }
+
+    termine_directory_table :: fonc (données: eini @inutilisée, include_directories: IndexageTranche @inutilisée)
+    {
+    }
+
+    débute_tranche_entry_format :: fonc (données: eini) -> IndexageTranche
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        résultat: IndexageTranche;
+        résultat.premier = cliente.entry_formats.taille;
+        retourne résultat;
+    }
+
+    ajoute_entry_format :: fonc (données: eini, entry: FileEntryFormat)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        tableau_ajoute(*cliente.entry_formats, entry);
+    }
+
+    termine_tranche_entry_format :: fonc (données: eini, indexage: IndexageTranche) -> []FileEntryFormat
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        indexage.un_après_dernier = cliente.entry_formats.taille;
+        retourne donne_tranche(cliente.entry_formats, indexage);
+    }
+
+    /* Exécution du programme de lignes. */
+
+    ajoute_ligne_matrice :: fonc (données: eini @inutilisée, machine: *StateMachine @inutilisée)
+    {
+    }
+
+    débute_exécution_line_number_program :: fonc (données: eini)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "\n Instructions de numéro de ligne:\n");
+    }
+
+    termine_exécution_line_number_program :: fonc (données: eini)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        ajoute_au_tampon(*cliente.enchaineuse, "\n");
+    }
+
+    exécute_end_sequence :: fonc (données: eini, décalage: z64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        ajoute_au_tampon(*cliente.enchaineuse, "Code op étendu  1: Fin de séquence\n\n");
+    }
+
+    exécute_set_address :: fonc (données: eini, décalage: z64, new_address: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Code op étendu  2: Adresse initialisée à %\n", new_address);
+    }
+
+    exécute_set_discriminator :: fonc (données: eini, décalage: z64, opérande: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Code op étendu  4: « Discriminator » initialisé à %\n", opérande);
+    }
+
+    exécute_copy :: fonc (données: eini, décalage: z64, vue: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        ajoute_au_tampon(*cliente.enchaineuse, "Copie");
+        si vue {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, " (vue %)", vue);
+        }
+        ajoute_au_tampon(*cliente.enchaineuse, "\n");
+    }
+
+    exécute_advance_pc :: fonc (données: eini, décalage: z64, operation_advance: n64, address: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Avancer le compteur PC de % à ", operation_advance);
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%\n", address);
+        }
+    }
+
+    exécute_advance_line :: fonc (données: eini, décalage: z64, opérande: z64, line: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Avancer la ligne de % à %\n", opérande, line);
+    }
+
+    exécute_set_file :: fonc (données: eini, décalage: z64, opérande: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Initialisé le nom du fichier à l'entrée % dans la table des noms de fichiers\n", opérande);
+    }
+
+    exécute_set_column :: fonc (données: eini, décalage: z64, opérande: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Initialisé la colonne à %\n", opérande);
+    }
+
+    exécute_negate_stmt :: fonc (données: eini, décalage: z64, opérande: z32)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Initialisé is_stmt avec %\n", opérande);
+    }
+
+    exécute_const_add_pc :: fonc (données: eini, décalage: z64, operation_advance: n8, address: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Avancer le compteur PC d'une constante % à ", operation_advance);
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%\n", address);
+        }
+    }
+
+    exécute_op_code_spécial :: fonc (données: eini, décalage: z64, adjusted_opcode: n8, ancienne_adresse: n64, nouvelle_adresse: n64, line_increment: z64, line: n64, vue: n64)
+    {
+        cliente := données comme *Vidangeage_Debug_Line;
+        imprime_décalage_op(*cliente.enchaineuse, décalage);
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "Op code spécial %: ", adjusted_opcode);
+
+        incrément_adresse := nouvelle_adresse - ancienne_adresse;
+        imprime_dans_enchaineuse(*cliente.enchaineuse, "avance Adresse de % à ", incrément_adresse);
+
+        ctx_pour_hex := contexte();
+        ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+        ctx_pour_hex.format_entier.base = 16;
+        emploie_contexte ctx_pour_hex {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, "%", nouvelle_adresse);
+        }
+
+        imprime_dans_enchaineuse(*cliente.enchaineuse, " et Ligne de % à %", line_increment, line);
+
+        si vue {
+            imprime_dans_enchaineuse(*cliente.enchaineuse, " (vue %)", vue);
+        }
+        ajoute_au_tampon(*cliente.enchaineuse, "\n");
+    }
+}
+
+imprime_décalage_op :: fonc (enchaineuse: *Enchaineuse, décalage: z64)
+{
+    ctx_pour_hex := contexte();
+    ctx_pour_hex.format_entier.nombre_minimum_de_caractères = 8;
+    ctx_pour_hex.format_entier.ajoute_préfixe_base = vrai;
+    ctx_pour_hex.format_entier.base = 16;
+
+    emploie_contexte ctx_pour_hex {
+        imprime_dans_enchaineuse(enchaineuse, "  [%]  ", décalage);
+    }
+}
+
+/** \} */

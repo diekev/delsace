@@ -1419,7 +1419,6 @@ donne_chaine_filtre_extensions_images :: fonc (pour_lecture: bool) -> chaine
     diffère détruit_infos(infos);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_filtre_extensions(*enchaineuse, infos, pour_lecture);
 

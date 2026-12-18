@@ -583,7 +583,6 @@ crée_interface_pour_fonction :: fonc (paramètres: *Paramètres_Génération_In
     tableau_ajoute(*paramètres.données_fonctions, données);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     // Il nous faut les modules
     ajoute_au_tampon(*enchaineuse, "importe Fondation;\n", "importe ConnexionTCP;\n", "importe Internet;\n", "importe HTTP;\n");
@@ -607,7 +606,6 @@ crée_interface_pour_initialisations_routes :: fonc (paramètres: *Paramètres_G
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     // Il nous faut les modules
     ajoute_au_tampon(*enchaineuse, "importe HTTP;\n");
@@ -767,7 +765,6 @@ crée_pilote_client :: fonc (paramètres: *Paramètres_Génération_Interface, e
     diffère détruit_chemin(*chm_fichier_pilote);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     génère_code_pilote_client(paramètres, espace, *enchaineuse);

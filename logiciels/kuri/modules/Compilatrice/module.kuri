@@ -120,7 +120,6 @@ compilatrice_vérifie_égalité :: fonc (a: $T, b: T, position_code := #position
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "Échec du test, les valeurs sont différentes !\n");
     imprime_dans_enchaineuse(*enchaineuse, "\tLa première valeur est : %\n", a);
