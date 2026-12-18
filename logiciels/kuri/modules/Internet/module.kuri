@@ -187,7 +187,6 @@ parse_ipv6 :: fonc (chn: chaine) -> AdresseIPv6 | ErreurParsageIP
 chaine_depuis_ipv6 :: fonc (ipv6: AdresseIPv6) -> chaine
 {
     enchaineuse : Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     formatte_ipv6(*enchaineuse, *ipv6);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }
@@ -422,7 +421,6 @@ parse_ipv4 :: fonc (chn: chaine) -> AdresseIPv4 | ErreurParsageIP
 chaine_depuis_ipv4 :: fonc (ipv4: AdresseIPv4) -> chaine
 {
     enchaineuse : Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     formatte_ipv4(*enchaineuse, *ipv4);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }

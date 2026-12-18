@@ -329,7 +329,6 @@ sélectionne :: fonc (table: *TableMySQL, $T: type_de_données, colonnes: ...cha
 
     /* construit la chaine de la requête */
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "SELECT ");
 
@@ -413,7 +412,6 @@ insère :: fonc (table: *TableMySQL, valeur: $T, colonnes: ...chaine) -> bool
     diffère déloge(*infos_rubriques);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "INSERT INTO ", table.nom);
 
@@ -611,7 +609,6 @@ parse_valeur :: fonc (curseur: *CurseurRésultat, valeur: eini, infos_rubriques:
 sélectionne_colonnes_depuis_table :: fonc (connexion: *ConnexionMySQL, nom_table: chaine, $TypeRésultat: type_de_données, colonnes: ...chaine) -> Optionnel([..]TypeRésultat)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "SELECT ");
 

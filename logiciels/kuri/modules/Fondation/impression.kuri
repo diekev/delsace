@@ -25,9 +25,11 @@ Enchaineuse :: struct {
 
 initialise_enchaineuse :: fonc (enchaineuse: *Enchaineuse) -> rien
 {
-    enchaineuse.tampon_courant = *enchaineuse.tampon;
-    enchaineuse.tampon_courant.occupé = 0;
-    enchaineuse.tampon_courant.suivant = nul;
+    si enchaineuse.tampon_courant == nul {
+        enchaineuse.tampon_courant = *enchaineuse.tampon;
+        enchaineuse.tampon_courant.occupé = 0;
+        enchaineuse.tampon_courant.suivant = nul;
+    }
 }
 
 réinitialise_enchaineuse :: fonc (enchaineuse: *Enchaineuse) -> rien
@@ -123,6 +125,10 @@ copie_dans_sortie_standarde :: fonc (enchaineuse: *Enchaineuse)
 
 détruit_tampons :: fonc (enchaineuse: *Enchaineuse) -> rien
 {
+    saufsi enchaineuse.tampon_courant {
+        retourne;
+    }
+
     // le premier tampon n'est pas alloué dynamiquement
     tampon_courant := enchaineuse.tampon.suivant;
 
@@ -131,10 +137,14 @@ détruit_tampons :: fonc (enchaineuse: *Enchaineuse) -> rien
         déloge(*tampon_courant);
         tampon_courant = suivant;
     }
+
+    enchaineuse.tampon_courant = nul;
 }
 
 imprime_dans_enchaineuse :: fonc (enchaineuse: *Enchaineuse, format: chaine, args: ...eini) -> rien
 {
+    initialise_enchaineuse(enchaineuse);
+
     indice_caractère : z64 = 0;
     indice_argument : z64 = 0;
     pointeur := format.caractères;
@@ -185,6 +195,8 @@ ajoute_tampon :: fonc (enchaineuse: *Enchaineuse) -> *TamponEnchaineuse
 
 ajoute_au_tampon :: fonc (enchaineuse: *Enchaineuse, c: z8) -> rien
 {
+    initialise_enchaineuse(enchaineuse);
+
     tampon := enchaineuse.tampon_courant;
 
     si tampon.occupé == TAILLE_TAMPON_ENCHAINEUSE {
@@ -203,6 +215,8 @@ ajoute_au_tampon :: fonc (enchaineuse: *Enchaineuse, chn: chaine) -> rien
     si chn.taille == 0 {
         retourne;
     }
+
+    initialise_enchaineuse(enchaineuse);
 
     tampon := enchaineuse.tampon_courant;
 
@@ -270,7 +284,6 @@ ajoute_au_tampon :: fonc (enchaineuse: *Enchaineuse, args: ...eini) -> rien
 enchaine :: fonc (chns: ...chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     ajoute_au_tampon(*enchaineuse, ...chns);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }
@@ -388,6 +401,15 @@ imprime_n64_base_n :: fonc (enchaineuse: *Enchaineuse, v: n64, format: FormatEnt
 
     taille := indice_fin - indice_début;
 
+    si taille < format.nombre_minimum_de_caractères && format.nombre_minimum_de_caractères <= 64 {
+        pour format.nombre_minimum_de_caractères - taille {
+            résultat[indice_début] = '0';
+            indice_début -= 1;
+        }
+
+        taille = format.nombre_minimum_de_caractères;
+    }
+
     si format.séparation != 0 {
         pour i dans 0 ... taille - 1 {
             si i != 0 && ((taille - i) % format.séparation) == 0 {
@@ -428,6 +450,40 @@ imprime_nombre_entier :: fonc (enchaineuse: *Enchaineuse, format: FormatEntier) 
         pour format.nombre_zéros {
             ajoute_au_tampon(enchaineuse, '0');
         }
+    }
+
+    //              valeur = 0 | valeur != 0
+    //  omets vrai  faux       | vrai
+    //  omets faux  vrai       | vrai
+
+    si format.ajoute_préfixe_base && (valeur != 0 || !format.omets_préfixe_si_zéro) {
+        préfixe_base := "";
+        si format.base == 2 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0B";
+            }
+            sinon {
+                préfixe_base = "0b";
+            }
+        }
+        sinon si format.base == 8 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0O";
+            }
+            sinon {
+                préfixe_base = "0o";
+            }
+        }
+        sinon si format.base == 16 {
+            si format.préfixe_base_majuscule {
+                préfixe_base = "0X";
+            }
+            sinon {
+                préfixe_base = "0x";
+            }
+        }
+
+        ajoute_au_tampon(enchaineuse, préfixe_base);
     }
 
     imprime_n64_base_n(enchaineuse, valeur, format);
@@ -871,7 +927,6 @@ imprimeln :: fonc (format: chaine, args: ...eini)
 imprime_chaine :: fonc (format: chaine, args: ...eini) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, format, ...args);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
@@ -894,7 +949,6 @@ imprime_chaine_temp :: fonc (format: chaine, args: ...eini) -> chaine
 imprime_dans_fichier :: fonc (fichier: *Fichier, format: chaine, args: ...eini) -> ErreurFichier
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, format, ...args);
@@ -1087,7 +1141,6 @@ imprime_type :: fonc (enchaineuse: *Enchaineuse, info: *InfoType, module := "") 
 chaine_pour_type :: fonc (info: *InfoType) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     imprime_type(*enchaineuse, info);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }
@@ -1157,7 +1210,6 @@ assert_égalité :: fonc (a: $T, b: T, pos := #position_code_source) -> rien
 fmt_imprime :: fonc (format: chaine, args: ...eini)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     fmt_imprime_dans_enchaineuse(*enchaineuse, foramt, ...args);
