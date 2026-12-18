@@ -1063,11 +1063,9 @@ parse_table_loclists :: fonc (fichier: *FichierELF) -> *TableLocLists
 /** \nom Section .debug_line
  * \{ */
 
-TableDebugLineUnité :: struct {
-    table: *TableDebugLine;
-
+Info_Unité_Debug_Line :: struct {
     décalage: n64;
-
+    unit_length: n64;
     version: n16;
     address_size: n8;
     segment_selector_size: n8;
@@ -1079,6 +1077,334 @@ TableDebugLineUnité :: struct {
     line_range: n8;
     opcode_base: n8;
     standard_opcode_lengths: []n8;
+}
+
+FileEntryFormat :: struct {
+    content_type: n64; // DW_LNCT_*
+    form: n64; // DW_FORM_*
+}
+
+FileEntry :: struct {
+    path_name: chaine;
+    directory: n64;
+    timestamp: n64;
+    size: n64;
+}
+
+Info_Directory_Table :: struct {
+    décalage: z64;
+    directories_count: n64;
+    directory_entry_format_count: n64;
+}
+
+Info_File_Name_Table :: struct {
+    décalage: z64;
+    file_names_count: n64;
+    file_name_entry_format_count: n64;
+}
+
+Info_Chaine_DWARF :: struct {
+    valeur: chaine;
+    décalage: n64;
+}
+
+/* Interface pour les clientes de parse_table_debug_line. */
+Interface_Cliente_Debug_Line :: struct {
+    débute_parsage :: fonc (données: eini);
+    section_vide :: fonc (données: eini);
+    débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line);
+
+    débute_file_name_table :: fonc (données: eini, infos: *Info_File_Name_Table) -> IndexageTranche;
+    ajoute_file_entry :: fonc (données: eini, entry: FileEntry, info: Info_Chaine_DWARF);
+    termine_file_name_table :: fonc (données: eini, file_names: IndexageTranche);
+
+    débute_directory_table :: fonc (données: eini, infos: *Info_Directory_Table) -> IndexageTranche;
+    ajoute_directory :: fonc (données: eini, info: Info_Chaine_DWARF);
+    termine_directory_table :: fonc (données: eini, include_directories: IndexageTranche);
+
+    débute_tranche_entry_format :: fonc (données: eini) -> IndexageTranche;
+    ajoute_entry_format :: fonc (données: eini, entry: FileEntryFormat);
+    termine_tranche_entry_format :: fonc (données: eini, indexage: IndexageTranche) -> []FileEntryFormat;
+
+    /* Exécution du programme de lignes. */
+
+    ajoute_ligne_matrice :: fonc (données: eini, machine: *StateMachine);
+    exécute_end_sequence :: fonc (données: eini, décalage: z64);
+    exécute_set_address :: fonc (données: eini, décalage: z64, new_address: n64);
+    exécute_set_discriminator :: fonc (données: eini, décalage: z64, opérande: n64);
+    exécute_copy :: fonc (données: eini, décalage: z64, vue: n64);
+    exécute_advance_pc :: fonc (données: eini, décalage: z64, operation_advance: n64, address: n64);
+    exécute_advance_line :: fonc (données: eini, décalage: z64, opérande: z64, line: n64);
+    exécute_set_file :: fonc (données: eini, décalage: z64, opérande: n64);
+    exécute_set_column :: fonc (données: eini, décalage: z64, opérande: n64);
+    exécute_negate_stmt :: fonc (données: eini, décalage: z64, opérande: z32);
+    exécute_const_add_pc :: fonc (données: eini, décalage: z64, operation_advance: n8, address: n64);
+    exécute_op_code_spécial :: fonc (données: eini, décalage: z64, adjusted_opcode: n8, ancienne_adresse: n64, nouvelle_adresse: n64, line_increment: z64, line: n64, vue: n64);
+}
+
+parse_table_debug_line :: fonc (fichier: *FichierELF, applique_réadressage: bool, $Cliente: type_de_données) -> Cliente
+{
+    résultat: Cliente;
+
+    section_debug_line := trouve_section(fichier, ".debug_line");
+    section_debug_line_str := trouve_section(fichier, ".debug_line_str");
+
+    si section_debug_line {
+        si applique_réadressage {
+            applique_réadressage_sur_section(fichier, section_debug_line);
+        }
+
+        données_section_debug_line := donne_données_section(fichier, section_debug_line);
+
+        si données_section_debug_line {
+            Cliente.débute_parsage(*résultat);
+        }
+        sinon {
+            Cliente.section_vide(*résultat);
+        }
+
+        debug_line := crée_flux_octets(données_section_debug_line);
+        diffère détruit(debug_line);
+
+        debug_line_str: *FluxOctetsMémoire;
+        si section_debug_line_str {
+            données_debug_line_str := donne_données_section(fichier, section_debug_line_str);
+            debug_line_str = crée_flux_octets(données_debug_line_str);
+        }
+        diffère détruit(debug_line_str);
+
+        tantque est_valide(debug_line) {
+            infos: Info_Unité_Debug_Line;
+            infos.décalage = donne_position(debug_line).Début comme z64 comme n64;
+
+            unit_length, est_32_bit := parse_length_cie(debug_line);
+
+            position_debug_line_unité := donne_position(debug_line).Début;
+
+            données_unité := lis_tranche_octet(debug_line, unit_length comme z64);
+            debug_line_unité := crée_flux_octets(données_unité);
+            diffère détruit(debug_line_unité);
+
+            version, _ := lis_petit_boutisme(debug_line_unité, n16);
+
+            si version <= 4 {
+                header_length := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
+                minimum_instruction_length, _ := lis_petit_boutisme(debug_line_unité, n8);
+                maximum_operations_per_instruction, _ := lis_petit_boutisme(debug_line_unité, n8);
+                default_is_stmt, _ := lis_petit_boutisme(debug_line_unité, n8);
+                line_base, _ := lis_petit_boutisme(debug_line_unité, z8);
+                line_range, _ := lis_petit_boutisme(debug_line_unité, n8);
+                opcode_base, _ := lis_petit_boutisme(debug_line_unité, n8);
+                standard_opcode_lengths := lis_tranche(debug_line_unité, opcode_base comme z64, n8);
+
+                infos.version = version;
+                infos.unit_length = unit_length;
+                infos.header_length = header_length;
+                infos.minimum_instruction_length = minimum_instruction_length;
+                infos.maximum_operations_per_instruction = maximum_operations_per_instruction;
+                infos.default_is_stmt = default_is_stmt;
+                infos.line_base = line_base;
+                infos.line_range = line_range;
+                infos.opcode_base = opcode_base;
+                infos.standard_opcode_lengths = standard_opcode_lengths;
+
+                Cliente.débute_unité(*résultat, *infos);
+
+                infos_directory_table: Info_Directory_Table;
+                include_directories := Cliente.débute_directory_table(*résultat, *infos_directory_table);
+
+                boucle {
+                    chn := lis_chaine_nul_terminée(debug_line_unité);
+                    si chn == "" {
+                        arrête;
+                    }
+                    info_chaine: Info_Chaine_DWARF;
+                    info_chaine.valeur = chn;
+                    Cliente.ajoute_directory(*résultat, info_chaine);
+                }
+
+                Cliente.termine_directory_table(*résultat, include_directories);
+
+                infos_file_name_table: Info_File_Name_Table;
+                file_names := Cliente.débute_file_name_table(*résultat, *infos_file_name_table);
+                boucle {
+                    path_name := lis_chaine_nul_terminée(debug_line_unité);
+                    si path_name == "" {
+                        arrête;
+                    }
+                    directory := décode_leb128_naturel(debug_line_unité);
+                    timestamp := décode_leb128_naturel(debug_line_unité);
+                    size := décode_leb128_naturel(debug_line_unité);
+
+                    entrée: FileEntry;
+                    entrée.path_name = path_name;
+                    entrée.directory = directory;
+                    entrée.timestamp = timestamp;
+                    entrée.size = size;
+
+                    info_chaine: Info_Chaine_DWARF;
+                    info_chaine.valeur = path_name;
+                    info_chaine.décalage = 0;
+
+                    Cliente.ajoute_file_entry(*résultat, entrée, info_chaine);
+                }
+
+                Cliente.termine_file_name_table(*résultat, file_names);
+
+                exécute_line_number_program(debug_line_unité, *résultat, est_32_bit, *infos);
+            }
+            sinon si version == 5 {
+                address_size, _ := lis_petit_boutisme(debug_line_unité, n8);
+                segment_selector_size, _ := lis_petit_boutisme(debug_line_unité, n8);
+                header_length := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
+                minimum_instruction_length, _ := lis_petit_boutisme(debug_line_unité, n8);
+                maximum_operations_per_instruction, _ := lis_petit_boutisme(debug_line_unité, n8);
+                default_is_stmt, _ := lis_petit_boutisme(debug_line_unité, n8);
+                line_base, _ := lis_petit_boutisme(debug_line_unité, z8);
+                line_range, _ := lis_petit_boutisme(debug_line_unité, n8);
+                opcode_base, _ := lis_petit_boutisme(debug_line_unité, n8);
+                standard_opcode_lengths := lis_tranche(debug_line_unité, opcode_base comme z64 - 1, n8);
+
+                infos.version = version;
+                infos.unit_length = unit_length;
+                infos.address_size = address_size;
+                infos.segment_selector_size = segment_selector_size;
+                infos.header_length = header_length;
+                infos.minimum_instruction_length = minimum_instruction_length;
+                infos.maximum_operations_per_instruction = maximum_operations_per_instruction;
+                infos.default_is_stmt = default_is_stmt;
+                infos.line_base = line_base;
+                infos.line_range = line_range;
+                infos.opcode_base = opcode_base;
+                infos.standard_opcode_lengths = standard_opcode_lengths;
+
+                Cliente.débute_unité(*résultat, *infos);
+
+                directory_entry_format_count, _ := lis_petit_boutisme(debug_line_unité, n8);
+                directory_entry_format := parse_séquence_entry_format(*résultat, debug_line_unité, directory_entry_format_count);
+                assert(directory_entry_format_count == 1);
+
+                directories_count := décode_leb128_naturel(debug_line_unité);
+                position_directory_table := donne_position(debug_line_unité);
+
+                infos_directory_table: Info_Directory_Table;
+                infos_directory_table.décalage = position_directory_table.Début + position_debug_line_unité;
+                infos_directory_table.directories_count = directories_count;
+                infos_directory_table.directory_entry_format_count = directory_entry_format_count;
+
+                directories := Cliente.débute_directory_table(*résultat, *infos_directory_table);
+
+                pour directories_count {
+                    pour format dans directory_entry_format {
+                        assert(format.content_type == DW_LNCT_path);
+                        assert(format.form == DW_FORM_line_strp);
+                        assert(debug_line_str != nul);
+
+                        décalage := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
+
+                        positionne(debug_line_str, PositionDébut(décalage comme z32));
+                        valeur := lis_chaine_nul_terminée(debug_line_str);
+
+                        info_chaine: Info_Chaine_DWARF;
+                        info_chaine.valeur = valeur;
+                        info_chaine.décalage = décalage;
+
+                        Cliente.ajoute_directory(*résultat, info_chaine);
+                    }
+                }
+
+                Cliente.termine_directory_table(*résultat, directories);
+
+                file_name_entry_format_count, _ := lis_petit_boutisme(debug_line_unité, n8);
+                file_name_entry_format := parse_séquence_entry_format(*résultat, debug_line_unité, file_name_entry_format_count);
+                assert(file_name_entry_format.taille == 2);
+
+                file_names_count := décode_leb128_naturel(debug_line_unité);
+                position_file_table := donne_position(debug_line_unité);
+
+                infos_file_name_table: Info_File_Name_Table;
+                infos_file_name_table.décalage = position_file_table.Début + position_debug_line_unité;
+                infos_file_name_table.file_names_count = file_names_count;
+                infos_file_name_table.file_name_entry_format_count = file_name_entry_format_count;
+
+                file_names := Cliente.débute_file_name_table(*résultat, *infos_file_name_table);
+
+                pour file_names_count {
+                    path_name: chaine;
+                    directory: n64;
+                    décalage_path_name: z64;
+
+                    pour format dans file_name_entry_format {
+                        si format.content_type == DW_LNCT_path {
+                            si format.form == DW_FORM_line_strp {
+                                assert(debug_line_str != nul);
+
+                                décalage, taille_lue := lis_petit_boutisme(debug_line_unité, n32);
+                                positionne(debug_line_str, PositionDébut(décalage comme z64));
+                                path_name = lis_chaine_nul_terminée(debug_line_str);
+                                décalage_path_name = décalage comme z64;
+                            }
+                            sinon {
+                                panique("forme non-supporté : %", donne_chaine_pour_forme_attribut(format.form));
+                            }
+                        }
+                        sinon si format.content_type == DW_LNCT_directory_index {
+                            si format.form == DW_FORM_udata {
+                                directory = décode_leb128_naturel(debug_line_unité);
+                                // imprimeln("directory : % (position : %)", directory, position);
+                            }
+                            sinon {
+                                panique("forme non-supporté : %", donne_chaine_pour_forme_attribut(format.form));
+                            }
+                        }
+                        sinon {
+                            panique("content_type non-supporté : %", donne_chaine_pour_entrée_entête_numéro_ligne(format.content_type comme n16));
+                        }
+                    }
+
+                    info_chaine: Info_Chaine_DWARF;
+                    info_chaine.valeur = path_name;
+                    info_chaine.décalage = décalage_path_name comme n64;
+
+                    entrée: FileEntry;
+                    entrée.path_name = path_name;
+                    entrée.directory = directory;
+
+                    Cliente.ajoute_file_entry(*résultat, entrée, info_chaine);
+                }
+
+                Cliente.termine_file_name_table(*résultat, file_names);
+
+                exécute_line_number_program(debug_line_unité, *résultat, est_32_bit, *infos);
+            }
+            sinon {
+                imprimeln("Version non-supporté pour .debug_line");
+                continue;
+            }
+        }
+    }
+
+    retourne résultat;
+}
+
+parse_séquence_entry_format :: fonc (cliente: *$Cliente, debug_line: *FluxOctetsMémoire, compte: n8) -> []FileEntryFormat
+{
+    résultat := Cliente.débute_tranche_entry_format(cliente);
+
+    pour compte {
+        entry_format: FileEntryFormat;
+        entry_format.content_type = décode_leb128_naturel(debug_line);
+        entry_format.form = décode_leb128_naturel(debug_line);
+        Cliente.ajoute_entry_format(cliente, entry_format);
+    }
+
+    retourne Cliente.termine_tranche_entry_format(cliente, résultat);
+}
+
+TableDebugLineUnité :: struct {
+    table: *TableDebugLine;
+
+    infos: Info_Unité_Debug_Line;
 
     include_directories: IndexageTranche;
 
@@ -1113,18 +1439,6 @@ donne_dossier_pour_fichier :: fonc (table: *TableDebugLineUnité, indice: n64) -
     retourne directories[file_entries[indice].directory];
 }
 
-FileEntryFormat :: struct {
-    content_type: n64; // DW_LNCT_*
-    form: n64; // DW_FORM_*
-}
-
-FileEntry :: struct {
-    path_name: chaine;
-    directory: n64;
-    timestamp: n64;
-    size: n64;
-}
-
 TableDebugLine :: struct {
     tables: [..]TableDebugLineUnité;
     entry_formats: [..]FileEntryFormat;
@@ -1142,224 +1456,187 @@ donne_include_directories :: fonc (table: *TableDebugLine, table_unité: *TableD
     retourne donne_tranche(table.chaines, table_unité.include_directories);
 }
 
+Cliente_Table_Debug_Line :: struct {
+    résultat_: *TableDebugLine;
+    table_: *TableDebugLineUnité;
+
+    débute_parsage :: fonc (données: eini)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        cliente.résultat_ = loge(TableDebugLine);
+    }
+
+    section_vide :: fonc (données: eini @inutilisée)
+    {
+    }
+
+    débute_unité :: fonc (données: eini, infos: *Info_Unité_Debug_Line)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+
+        table := tableau_ajoute_élément(*résultat.tables);
+        table.table = résultat;
+        table.infos = mémoire(infos);
+
+        cliente.table_ = table;
+    }
+
+    débute_directory_table :: fonc (données: eini, infos: *Info_Directory_Table @inutilisée) -> IndexageTranche
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        directories : IndexageTranche;
+        directories.premier = résultat.chaines.taille;
+        retourne directories;
+    }
+
+    ajoute_directory :: fonc (données: eini, info: Info_Chaine_DWARF)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        tableau_ajoute(*résultat.chaines, info.valeur);
+    }
+
+    termine_directory_table :: fonc (données: eini, directories: IndexageTranche)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        directories.un_après_dernier = résultat.chaines.taille;
+
+        table := cliente.table_;
+        table.include_directories = directories;
+    }
+
+    débute_file_name_table :: fonc (données: eini, infos: *Info_File_Name_Table @inutilisée) -> IndexageTranche
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        file_names: IndexageTranche;
+        file_names.premier = résultat.file_entries.taille;
+        retourne file_names;
+    }
+
+    ajoute_file_entry :: fonc (données: eini, entry: FileEntry, info: Info_Chaine_DWARF @inutilisée)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        tableau_ajoute(*résultat.file_entries, entry);
+    }
+
+    termine_file_name_table :: fonc (données: eini, file_names: IndexageTranche)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+
+        file_names.un_après_dernier = résultat.file_entries.taille;
+
+        table := cliente.table_;
+        table.file_names = file_names;
+    }
+
+    débute_tranche_entry_format :: fonc (données: eini) -> IndexageTranche
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+
+        tranche: IndexageTranche;
+        tranche.premier = résultat.entry_formats.taille;
+        retourne tranche;
+    }
+
+    ajoute_entry_format :: fonc (données: eini, entry: FileEntryFormat)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        tableau_ajoute(*résultat.entry_formats, entry);
+    }
+
+    termine_tranche_entry_format :: fonc (données: eini, indexage: IndexageTranche) -> []FileEntryFormat
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        résultat := cliente.résultat_;
+        indexage.un_après_dernier = résultat.entry_formats.taille;
+        retourne donne_tranche(résultat.entry_formats, indexage);
+    }
+
+    /* Exécution du programme de lignes. */
+
+    ajoute_ligne_matrice :: fonc (données: eini, machine: *StateMachine)
+    {
+        cliente := données comme *Cliente_Table_Debug_Line;
+        table := cliente.table_;
+
+        si machine.file != 0 {
+            file_name := donne_file_name(table, machine.file);
+            directory := donne_dossier_pour_fichier(table, machine.file);
+            imprimeln("%, %, %, line : %, column %",
+                    machine.address,
+                    directory,
+                    file_name,
+                    machine.line,
+                    machine.column);
+        }
+    }
+
+    débute_exécution_line_number_program :: fonc (données: eini @inutilisée)
+    {
+    }
+
+    termine_exécution_line_number_program :: fonc (données: eini @inutilisée)
+    {
+        imprimeln("");
+    }
+
+    exécute_end_sequence :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée)
+    {
+    }
+
+    exécute_set_address :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, new_address: n64 @inutilisée)
+    {
+    }
+
+    exécute_set_discriminator :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: n64 @inutilisée)
+    {
+    }
+
+    exécute_copy :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, vue: n64 @inutilisée)
+    {
+    }
+
+    exécute_advance_pc :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, operation_advance: n64 @inutilisée, address: n64 @inutilisée)
+    {
+    }
+
+    exécute_advance_line :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: z64 @inutilisée, line: n64 @inutilisée)
+    {
+    }
+
+    exécute_set_file :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: n64 @inutilisée)
+    {
+    }
+
+    exécute_set_column :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: n64 @inutilisée)
+    {
+    }
+
+    exécute_negate_stmt :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, opérande: z32 @inutilisée)
+    {
+    }
+
+    exécute_const_add_pc :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, operation_advance: n8 @inutilisée, address: n64 @inutilisée)
+    {
+    }
+
+    exécute_op_code_spécial :: fonc (données: eini @inutilisée, décalage: z64 @inutilisée, adjusted_opcode: n8 @inutilisée, ancienne_adresse: n64 @inutilisée, nouvelle_adresse: n64 @inutilisée, line_increment: z64 @inutilisée, line: n64 @inutilisée, vue: n64 @inutilisée)
+    {
+    }
+}
+
 parse_table_debug_line :: fonc (fichier: *FichierELF, applique_réadressage := vrai) -> *TableDebugLine
 {
-    résultat: *TableDebugLine;
-
-    section_debug_line := trouve_section(fichier, ".debug_line");
-    section_debug_line_str := trouve_section(fichier, ".debug_line_str");
-
-    si section_debug_line {
-        si applique_réadressage {
-            applique_réadressage_sur_section(fichier, section_debug_line);
-        }
-
-        données_section_debug_line := donne_données_section(fichier, section_debug_line);
-
-        debug_line := crée_flux_octets(données_section_debug_line);
-        diffère détruit(debug_line);
-
-        debug_line_str: *FluxOctetsMémoire;
-        si section_debug_line_str {
-            données_debug_line_str := donne_données_section(fichier, section_debug_line_str);
-            debug_line_str = crée_flux_octets(données_debug_line_str);
-        }
-        diffère détruit(debug_line_str);
-
-        résultat = loge(TableDebugLine);
-
-        tantque est_valide(debug_line) {
-            table := tableau_ajoute_élément(*résultat.tables);
-            table.table = résultat;
-            table.décalage = donne_position(debug_line).Début comme z64 comme n64;
-
-            unit_length, est_32_bit := parse_length_cie(debug_line);
-
-            données_unité := lis_tranche_octet(debug_line, unit_length comme z64);
-            debug_line_unité := crée_flux_octets(données_unité);
-            diffère détruit(debug_line_unité);
-
-            version, _ := lis_petit_boutisme(debug_line_unité, n16);
-
-            si version <= 4 {
-                header_length := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
-                minimum_instruction_length, _ := lis_petit_boutisme(debug_line_unité, n8);
-                maximum_operations_per_instruction, _ := lis_petit_boutisme(debug_line_unité, n8);
-                default_is_stmt, _ := lis_petit_boutisme(debug_line_unité, n8);
-                line_base, _ := lis_petit_boutisme(debug_line_unité, z8);
-                line_range, _ := lis_petit_boutisme(debug_line_unité, n8);
-                opcode_base, _ := lis_petit_boutisme(debug_line_unité, n8);
-                standard_opcode_lengths := lis_tranche(debug_line_unité, opcode_base comme z64, n8);
-
-                include_directories := parse_séquence_chaines_nul_terminées(résultat, debug_line_unité);
-
-                file_names: IndexageTranche;
-                file_names.premier = résultat.file_entries.taille;
-                boucle {
-                    path_name := lis_chaine_nul_terminée(debug_line_unité);
-                    si path_name == "" {
-                        arrête;
-                    }
-                    directory := décode_leb128_naturel(debug_line_unité);
-                    timestamp := décode_leb128_naturel(debug_line_unité);
-                    size := décode_leb128_naturel(debug_line_unité);
-
-                    entrée := tableau_ajoute_élément(*résultat.file_entries);
-                    entrée.path_name = path_name;
-                    entrée.directory = directory;
-                    entrée.timestamp = timestamp;
-                    entrée.size = size;
-                }
-                file_names.un_après_dernier = résultat.file_entries.taille;
-
-                table.version = version;
-                table.header_length = header_length;
-                table.minimum_instruction_length = minimum_instruction_length;
-                table.maximum_operations_per_instruction = maximum_operations_per_instruction;
-                table.default_is_stmt = default_is_stmt;
-                table.line_base = line_base;
-                table.line_range = line_range;
-                table.opcode_base = opcode_base;
-                table.standard_opcode_lengths = standard_opcode_lengths;
-                table.include_directories = include_directories;
-                table.file_names = file_names;
-
-                exécute_line_number_program(debug_line_unité, table);
-            }
-            sinon si version == 5 {
-                address_size, _ := lis_petit_boutisme(debug_line_unité, n8);
-                segment_selector_size, _ := lis_petit_boutisme(debug_line_unité, n8);
-                header_length := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
-                minimum_instruction_length, _ := lis_petit_boutisme(debug_line_unité, n8);
-                maximum_operations_per_instruction, _ := lis_petit_boutisme(debug_line_unité, n8);
-                default_is_stmt, _ := lis_petit_boutisme(debug_line_unité, n8);
-                line_base, _ := lis_petit_boutisme(debug_line_unité, z8);
-                line_range, _ := lis_petit_boutisme(debug_line_unité, n8);
-                opcode_base, _ := lis_petit_boutisme(debug_line_unité, n8);
-                standard_opcode_lengths := lis_tranche(debug_line_unité, opcode_base comme z64 - 1, n8);
-
-                directory_entry_format_count, _ := lis_petit_boutisme(debug_line_unité, n8);
-                directory_entry_format := parse_séquence_entry_format(résultat, debug_line_unité, directory_entry_format_count);
-                assert(directory_entry_format_count == 1);
-
-                directories_count := décode_leb128_naturel(debug_line_unité);
-                directories : IndexageTranche;
-                directories.premier = résultat.chaines.taille;
-                pour directories_count {
-                    pour format dans directory_entry_format {
-                        assert(format.content_type == DW_LNCT_path);
-                        assert(format.form == DW_FORM_line_strp);
-                        assert(debug_line_str != nul);
-
-                        décalage := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
-                        positionne(debug_line_str, PositionDébut(décalage comme z64));
-                        valeur := lis_chaine_nul_terminée(debug_line_str);
-                        tableau_ajoute(*résultat.chaines, valeur);
-                    }
-                }
-                directories.un_après_dernier = résultat.chaines.taille;
-
-                file_name_entry_format_count, _ := lis_petit_boutisme(debug_line_unité, n8);
-                file_name_entry_format := parse_séquence_entry_format(résultat, debug_line_unité, file_name_entry_format_count);
-                assert(file_name_entry_format.taille == 2);
-
-                file_names_count := décode_leb128_naturel(debug_line_unité);
-                file_names : IndexageTranche;
-                file_names.premier = résultat.file_entries.taille;
-                pour file_names_count {
-                    path_name: chaine;
-                    directory: n64;
-
-                    pour format dans file_name_entry_format {
-                        si format.content_type == DW_LNCT_path {
-                            si format.form == DW_FORM_line_strp {
-                                assert(debug_line_str != nul);
-
-                                décalage := lis_valeur_32_ou_64_bit(debug_line_unité, est_32_bit);
-                                positionne(debug_line_str, PositionDébut(décalage comme z64));
-                                path_name = lis_chaine_nul_terminée(debug_line_str);
-                            }
-                            sinon {
-                                panique("forme non-supporté : %", donne_chaine_pour_forme_attribut(format.form));
-                            }
-                        }
-                        sinon si format.content_type == DW_LNCT_directory_index {
-                            si format.form == DW_FORM_udata {
-                                directory = décode_leb128_naturel(debug_line_unité);
-                            }
-                            sinon {
-                                panique("forme non-supporté : %", donne_chaine_pour_forme_attribut(format.form));
-                            }
-                        }
-                        sinon {
-                            panique("content_type non-supporté : %", donne_chaine_pour_entrée_entête_numéro_ligne(format.content_type comme n16));
-                        }
-                    }
-
-                    entrée := tableau_ajoute_élément(*résultat.file_entries);
-                    entrée.path_name = path_name;
-                    entrée.directory = directory;
-                }
-                file_names.un_après_dernier = résultat.file_entries.taille;
-
-                table.version = version;
-                table.address_size = address_size;
-                table.segment_selector_size = segment_selector_size;
-                table.header_length = header_length;
-                table.minimum_instruction_length = minimum_instruction_length;
-                table.maximum_operations_per_instruction = maximum_operations_per_instruction;
-                table.default_is_stmt = default_is_stmt;
-                table.line_base = line_base;
-                table.line_range = line_range;
-                table.opcode_base = opcode_base;
-                table.standard_opcode_lengths = standard_opcode_lengths;
-                table.include_directories = directories;
-                table.file_names = file_names;
-
-                si résultat.tables.taille == 1 {
-                    exécute_line_number_program(debug_line_unité, table);
-                }
-            }
-            sinon {
-                imprimeln("Version non-supporté pour .debug_line");
-                continue;
-            }
-        }
-    }
-
-    retourne résultat;
-}
-
-parse_séquence_entry_format :: fonc (table: *TableDebugLine, debug_line: *FluxOctetsMémoire, compte: n8) -> []FileEntryFormat
-{
-    résultat: IndexageTranche;
-    résultat.premier = table.entry_formats.taille;
-
-    pour compte {
-        entry_format := tableau_ajoute_élément(*table.entry_formats);
-        entry_format.content_type = décode_leb128_naturel(debug_line);
-        entry_format.form = décode_leb128_naturel(debug_line);
-    }
-
-    résultat.un_après_dernier = table.entry_formats.taille;
-    retourne donne_tranche(table.entry_formats, résultat);
-}
-
-parse_séquence_chaines_nul_terminées :: fonc (table: *TableDebugLine, debug_line: *FluxOctetsMémoire) -> IndexageTranche
-{
-    résultat: IndexageTranche;
-    résultat.premier = table.chaines.taille;
-
-    boucle {
-        chn := lis_chaine_nul_terminée(debug_line);
-        si chn == "" {
-            arrête;
-        }
-        tableau_ajoute(*table.chaines, chn);
-    }
-
-    résultat.un_après_dernier = table.chaines.taille;
-    retourne résultat;
+    cliente := parse_table_debug_line(fichier, applique_réadressage, Cliente_Table_Debug_Line);
+    retourne cliente.résultat_;
 }
 
 /** \} */

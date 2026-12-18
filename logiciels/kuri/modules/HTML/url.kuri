@@ -1923,7 +1923,6 @@ url_serializer :: fonc (url: *URL, exclude_fragment := faux) -> ChaineASCII
 {
     // 1. Let output be url’s scheme and U+003A (:) concatenated.
     output: Enchaineuse;
-    initialise_enchaineuse(*output);
 
     ajoute_au_tampon(*output, url.scheme, ":");
 
@@ -1978,7 +1977,6 @@ url_serializer :: fonc (url: *URL, exclude_fragment := faux) -> ChaineASCII
 donne_chaine_chemin :: fonc (url: *URL) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     sérialise_chemin(*enchaineuse, url);
     retourne chaine_depuis_enchaineuse(*enchaineuse);
 }
@@ -2052,7 +2050,6 @@ run_application_x_www_form_urlencode_serializer :: fonc (tuples: []NameValuePair
 
     // 2. Let output be the empty string.
     output: Enchaineuse;
-    initialise_enchaineuse(*output);
 
     // 3. For each tuple of tuples:
     séparateur := "";

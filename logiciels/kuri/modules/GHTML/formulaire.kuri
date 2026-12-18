@@ -87,7 +87,6 @@ génère_formulaire_depuis_struct :: fonc (valeur: eini, nom_formulaire: chaine,
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     controles := parse_infos_controles_formulaire(valeur.info comme *InfoTypeStructure);
     diffère déloge(*controles);

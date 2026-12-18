@@ -1544,7 +1544,6 @@ chemin_complet :: fonc (graphe: *Graphe) -> chaine
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     tantque !est_vide(*pile) {
         nom := dépile(*pile);
