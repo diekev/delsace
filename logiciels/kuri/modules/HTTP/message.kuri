@@ -271,7 +271,6 @@ crée_message_avec_contenu :: fonc (code_état: Code_État_HTTP, contenu: Conten
 chaine_pour_message_serveuse :: fonc (message: *Message_Serveuse_HTTP) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     assert(message.version.taille != 0);
 
@@ -297,7 +296,6 @@ chaine_pour_message_serveuse :: fonc (message: *Message_Serveuse_HTTP) -> chaine
 chaine_pour_message_cliente :: fonc (message: *Message_Cliente_HTTP) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "% % HTTP/1.1\r\n", message.méthode, message.uri.chemin_complet);
     ajoute_au_tampon(*enchaineuse, "Host: ", message.uri.hôte);

@@ -138,7 +138,6 @@ logger :: fonc (console: *Console, interpréteuse: *Interpréteuse, log_level: L
 printer :: fonc (console: *Console, interpréteuse: *Interpréteuse, log_level: LogLevel @inutilisée, arguments: []Valeur) -> Valeur
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     virgule := "";
     pour arguments {

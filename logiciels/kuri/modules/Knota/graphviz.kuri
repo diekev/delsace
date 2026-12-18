@@ -82,7 +82,6 @@ dispose_noeuds :: fonc (graphe: *Graphe) -> Optionnel(Échec_Opération)
 donne_texte_graphviz :: fonc (graphe: *Graphe, direction: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     taille_max_texte_noeud : r32 = 0.0;
     pour itère_noeuds(graphe) {

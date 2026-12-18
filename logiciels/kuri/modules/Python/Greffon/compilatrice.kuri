@@ -58,7 +58,6 @@ ContexteErreurPython :: struct {
 rapporte_erreur :: fonc (code_erreur: CodeErreurCompilationPython, ctx: ContexteErreurPython)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     discr code_erreur {
         FONCTION_HASH_REQUIERS_STRUCTURE,
@@ -695,7 +694,6 @@ est_type_z64 :: fonc (info: *InfoType) -> bool
 génère_interface_python :: fonc (compilatrice: *CompilatriceModulePython) -> Optionnel(chaine)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     saufsi génère_interface_python(compilatrice, *enchaineuse) {
         retourne;
     }

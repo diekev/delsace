@@ -449,7 +449,6 @@ test_chache :: fonc ()
 prépare_chaine :: fonc (entrée: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour entrée {
         si 'A' <= it <= 'Z' {
@@ -475,7 +474,6 @@ index_pour_lettre :: fonc (lettre: z8) -> z8
 prépare_résultat :: fonc (entrée: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour entrée {
         ajoute_au_tampon(*enchaineuse, it + 'A');
@@ -490,7 +488,6 @@ césar :: fonc (message: chaine, clé: z8) -> chaine
     clé = index_pour_lettre(clé);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour message {
         codé := (it + clé) % 26;
@@ -508,7 +505,6 @@ vigenère :: fonc (message: chaine, clés: ...chaine) -> chaine
     message = prépare_chaine(message);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour lettre, index_lettre dans message {
         index_lettre_message := lettre;
@@ -533,7 +529,6 @@ scytale :: fonc (message: chaine, taille_clé: z32) -> chaine
     message = prépare_chaine(message);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour 0 ... taille_clé - 1 {
         indice := it;
