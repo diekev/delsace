@@ -12,7 +12,6 @@ execute_noeud :: fonc (obj1: *Objet @inutilisée, objs: [..]*Objet @inutilisée)
 imprime_type :: fonc (info: *InfoType) -> rien
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     imprime_type(*enchaineuse, info);
     chn := chaine_depuis_enchaineuse(*enchaineuse);
     diffère déloge(*chn);

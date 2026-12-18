@@ -96,7 +96,6 @@ démarre :: fonc (serveuse: *Serveuse) -> rien
             //reponse = repond_requete(requete)
 
             enchaineuse: Enchaineuse;
-            initialise_enchaineuse(*enchaineuse);
 
             contenu := "<p>ma réponse</p>";
 

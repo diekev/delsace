@@ -76,7 +76,6 @@ données_personnelles :: fonc (données_fichier: *DonnéesFichier, $TypeDonnées
 écris_lignes_dans_fichier :: fonc (chemin: CheminFichier, lignes: []chaine)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     pour lignes {

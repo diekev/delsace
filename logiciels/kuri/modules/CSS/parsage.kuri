@@ -69,7 +69,6 @@ ParsedDeclaration :: struct {
 imprime_parse_declaration :: fonc (déclaration: *ParsedDeclaration)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     saufsi déclaration {
         ajoute_au_tampon(*enchaineuse, "déclaration nulle");
@@ -4162,7 +4161,6 @@ CursorType :: énum {
 donne_type_cursor :: fonc (chn: CSSOMString) -> CursorType
 #corps_texte {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     infos := info_de(CursorType);
     pour infos.noms {
