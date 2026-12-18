@@ -81,7 +81,6 @@ est_position_fixée :: fonc (stacking_context: *StackingContext) -> bool
 imprime_arbre_stacking_context :: fonc (ctx: *StackingContext, profondeur := 0)
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_arbre_stacking_context(*enchaineuse, ctx, profondeur);

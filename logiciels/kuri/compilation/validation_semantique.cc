@@ -1819,6 +1819,15 @@ RésultatValidation Sémanticienne::valide_accès_rubrique(
         else {
             if (rubrique_est_constante) {
                 expression_rubrique->genre_valeur = GenreValeur::DROITE;
+
+                if (info_rubrique->rubrique.expression_valeur_défaut &&
+                    info_rubrique->rubrique.expression_valeur_défaut->est_entête_fonction()) {
+                    auto fonction =
+                        info_rubrique->rubrique.expression_valeur_défaut->comme_entête_fonction();
+                    if (!fonction->possède_drapeau(DrapeauxNoeud::DECLARATION_FUT_VALIDEE)) {
+                        return Attente::sur_déclaration(fonction);
+                    }
+                }
             }
             else if (type->est_type_union()) {
                 expression_rubrique->genre = GenreNoeud::EXPRESSION_RÉFÉRENCE_RUBRIQUE_UNION;
@@ -3976,6 +3985,17 @@ struct ConstructriceRubriquesTypeComposé {
                                    RubriqueTypeComposé::EST_CONSTANTE});
     }
 
+    void ajoute_fonction(NoeudDéclarationEntêteFonction *fonction)
+    {
+        m_rubriques_extras.ajoute({nullptr,
+                                   fonction->type,
+                                   fonction->ident,
+                                   0,
+                                   0,
+                                   fonction,
+                                   RubriqueTypeComposé::EST_CONSTANTE});
+    }
+
     void ajoute_rubrique_employé(NoeudDéclaration *déclaration)
     {
         m_rubriques_non_constant += 1;
@@ -4225,6 +4245,11 @@ RésultatValidation Sémanticienne::valide_structure(NoeudStruct *decl)
             continue;
         }
 
+        if (it->est_entête_fonction()) {
+            constructrice.ajoute_fonction(it->comme_entête_fonction());
+            continue;
+        }
+
         if (it->est_déclaration_variable()) {
             auto decl_var = it->comme_déclaration_variable();
 
@@ -4411,6 +4436,11 @@ RésultatValidation Sémanticienne::valide_union(NoeudUnion *decl)
 
         if (it->est_déclaration_constante()) {
             constructrice.ajoute_constante(it->comme_déclaration_constante());
+            continue;
+        }
+
+        if (it->est_entête_fonction()) {
+            constructrice.ajoute_fonction(it->comme_entête_fonction());
             continue;
         }
 

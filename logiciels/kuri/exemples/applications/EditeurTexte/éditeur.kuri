@@ -151,7 +151,6 @@ marque_modifié :: fonc (éditeur: *Éditeur)
 éditeur_chaine_depuis_ligne :: fonc (éditeur: *Éditeur) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour ligne dans éditeur.lignes_texte {
         ajoute_au_tampon(*enchaineuse, ligne, "\n");
@@ -368,7 +367,6 @@ donne_ligne_rendu :: fonc (ligne: ChaineUTF32) -> ChaineUTF32
     déloge(*éditeur.message);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, ...args);
 

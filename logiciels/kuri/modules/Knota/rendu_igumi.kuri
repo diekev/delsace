@@ -100,7 +100,6 @@ ajourne_rectangles_noeuds :: fonc (noeud: *Noeud, origine_en_bas := vrai)
 texte_danjo_pour_menu_catégorisation :: fonc (catégorisation: *Catégorisation_Noeuds, identifiant: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     ajoute_au_tampon(*enchaineuse, "menu \"", identifiant, "\" {\n");
 
