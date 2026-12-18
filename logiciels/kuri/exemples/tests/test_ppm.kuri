@@ -73,7 +73,6 @@ génére_image_noire :: fonc () -> Image
     taille_y := image.hauteur;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "% % % ", entete, taille_x, taille_y);
@@ -119,7 +118,6 @@ génére_image_noire :: fonc () -> Image
     tampon_image := image.tampon;
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "% % % % ", entete, taille_x, taille_y, 255);

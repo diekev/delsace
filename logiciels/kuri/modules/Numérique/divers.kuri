@@ -221,7 +221,7 @@ résistance_multiplicative :: fonc (n: n64) -> n64
 }
 
 /* Retourne le nombre de chiffres en base 10 du nombre passé en paramètre.
- * Si n = 0, alors retourne 1 car 0 est considérer comme un chiffre. */
+ * Si n = 0, alors retourne 1 car 0 est considéré comme un chiffre. */
 magnitude_décimale :: fonc (n: $T) -> T
 {
     si n == 0 {
@@ -233,6 +233,24 @@ magnitude_décimale :: fonc (n: $T) -> T
     tantque n != 0 {
         résultat += 1;
         n /= 10;
+    }
+
+    retourne résultat;
+}
+
+/* Retourne le nombre de chiffres en base 16 du nombre passé en paramètre.
+ * Si n = 0, alors retourne 1 car 0 est considéré comme un chiffre. */
+magnitude_hexadécimale :: fonc (n: $T) -> T
+{
+    si n == 0 {
+        retourne 1;
+    }
+
+    résultat : T = 0;
+
+    tantque n != 0 {
+        résultat += 1;
+        n /= 16;
     }
 
     retourne résultat;

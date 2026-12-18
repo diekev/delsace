@@ -1758,7 +1758,6 @@ types_sont_compatibles_pour_assignation_simple :: fonc (gauche: *Type, droite: *
 donne_épelage_type :: fonc (type: *Type) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     donne_épelage_type(*enchaineuse, type);
 

@@ -233,12 +233,14 @@ principale :: fonc ()
 
     // crée_test_empty_samples("/tmp/empty-samples.abc");
 
-    crée_test_point_attribute_long_string("/tmp/long-string.abc");
-    crée_test_point_attribute_utf8("/tmp/long-utf8.abc", "string", 1);
-    crée_test_point_attribute_utf8("/tmp/long-utf8-out-of-bounds.abc", "string", 2);
-    crée_test_point_attribute_utf8("/tmp/redefined-string-attr.abc", "radius", 1);
+    // crée_test_point_attribute_long_string("/tmp/long-string.abc");
+    // crée_test_point_attribute_utf8("/tmp/long-utf8.abc", "string", 1);
+    // crée_test_point_attribute_utf8("/tmp/long-utf8-out-of-bounds.abc", "string", 2);
+    // crée_test_point_attribute_utf8("/tmp/redefined-string-attr.abc", "radius", 1);
 
     // crée_test_attributs_points_animés("/tmp/points-animated-attribute.abc");
+
+    crée_test_fichier_séquence(10);
 }
 
 crée_test_mauvaise_géométrie_maillage :: fonc ()
@@ -349,7 +351,6 @@ ajoute_propriétés_scalaires :: fonc (parent: *Abc_Output_Compound_Property, ts
     descripteurs := abc_donne_descripteurs_attributs();
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour descripteurs {
         type_geom := it.type_geom;
@@ -508,7 +509,6 @@ ajoute_propriétés_arrays :: fonc (parent: *Abc_Output_Compound_Property, ts: A
     descripteurs := abc_donne_descripteurs_attributs();
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     pour descripteurs {
         type_geom := it.type_geom;
@@ -1483,7 +1483,6 @@ crée_test_point_attribute_long_string :: fonc (chemin: chaine)
     chn: chaine;
     {
         enchaineuse: Enchaineuse;
-        initialise_enchaineuse(*enchaineuse);
 
         pour 254 {
             ajoute_au_tampon(*enchaineuse, "x");
@@ -1514,7 +1513,6 @@ donne_chaine_pour_attribut_utf8 :: fonc () -> chaine
     chn := "おはよう (^_^) ";
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     taille: z64 = 256;
     répétitions := 0;
@@ -1636,6 +1634,88 @@ crée_test_attributs_points_animés :: fonc (chemin: chaine)
         sample.values.num_values = values_per_time[it].taille comme n64;
         sample_set(geom_param, *sample);
     }
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Séquences
+ * \{ */
+
+crée_test_fichier_séquence :: fonc (frames: z32)
+{
+    pour frames {
+        nom_fichier: chaine;
+
+        ctx := contexte();
+        ctx.format_entier.nombre_minimum_de_caractères = 4;
+        emploie_contexte ctx {
+            nom_fichier = imprime_chaine("/tmp/poly-sequence-%.abc", it + 1);
+        }
+
+        crée_fichier_polygone(nom_fichier, it + 1);
+    }
+}
+
+crée_fichier_polygone :: fonc (chemin: chaine, nombre_de_polygones: z32)
+{
+    metadata: Abc_Output_Archive_Metadata;
+    metadata.application_name = "Jorjala";
+    metadata.fps = 24.0;
+
+    archive := abc_output_archive_create(chemin, *metadata);
+    diffère destroy(archive);
+
+    ts_défaut := default_time_sampling(archive);
+
+    racine := get_top(archive);
+
+    matrice_objet_mesh := crée_xform_neutre_pour_objet(racine, "PolyMesh", ts_défaut);
+
+    mesh := abc_output_polymesh_create(matrice_objet_mesh, "PolyMeshShape", ts_défaut);
+    schema := get_schema(mesh);
+
+    sample := sample_create(schema);
+    diffère destroy(sample);
+
+    positions_références := [
+        Vec3(-1.0, 0.0, -1.0),
+        Vec3( 1.0, 0.0, -1.0),
+        Vec3( 1.0, 0.0,  1.0),
+        Vec3(-1.0, 0.0,  1.0),
+    ];
+
+    face_indices_références := [0, 1, 2, 3];
+
+    positions: [..]Vec3;
+    tableau_réserve(*positions, nombre_de_polygones * positions_références.taille);
+
+    face_indices: [..]z32;
+    tableau_réserve(*face_indices, nombre_de_polygones * face_indices_références.taille);
+
+    face_counts: [..]z32;
+    tableau_redimensionne(*face_counts, nombre_de_polygones);
+    tableau_remplis_avec(face_counts, 4);
+
+    pour nombre_de_polygones {
+        pour référence dans positions_références {
+            position := référence;
+            position.x += indice_it comme r32;
+            position.y += indice_it comme r32;
+
+            tableau_ajoute(*positions, position);
+        }
+
+        pour référence dans face_indices_références {
+            tableau_ajoute(*face_indices, référence + indice_it * face_indices_références.taille comme z32);
+        }
+    }
+
+    set_positions(sample, positions);
+    set_face_indices(sample, face_indices);
+    set_face_counts(sample, face_counts);
+
+    set(schema, sample);
 }
 
 /** \} */
