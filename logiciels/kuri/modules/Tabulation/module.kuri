@@ -116,7 +116,6 @@ donne_chaine_pour_eini :: fonc (tabuleuse: *Tabuleuse, arg: eini) -> chaine
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_valeur(*enchaineuse, arg, faux);
     résultat := chaine_depuis_enchaineuse(*enchaineuse);
@@ -167,7 +166,6 @@ définis_commande :: fonc (tabuleuse: *Tabuleuse, ligne: z64, colonne: z64, comm
 imprime_table :: fonc (empl tabuleuse: *Tabuleuse) -> rien
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     tableau_remplis_avec(tailles_max_colonnes, 0);

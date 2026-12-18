@@ -940,7 +940,6 @@ crée_table_fonctions :: fonc (créatrice: *CréatriceTableFonction, fonctions: 
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     /* Création des imports. */
     diffère déloge(*créatrice.modules_importés);
@@ -1296,7 +1295,6 @@ est_type_adresse_tableau_noeud_syntaxique :: fonc (infos: *InfoType, info_noeud_
 corps_fonction_chaine_pour_constantes :: fonc (fichier: chaine, sentinelle: chaine, préfixe: chaine, nom_argument: chaine, première_constante_utilisateur := "", dernière_constante_utilisateur := "") -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     imprime_corps_fonction_chaine_pour_constantes(*enchaineuse, fichier, sentinelle, préfixe, nom_argument, première_constante_utilisateur, dernière_constante_utilisateur);
 

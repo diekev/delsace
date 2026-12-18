@@ -273,7 +273,6 @@ envoie_commande_smtp :: fonc (fichier: *Fichier, format: chaine, args: ...eini) 
 
     si format {
         enchaineuse: Enchaineuse;
-        initialise_enchaineuse(*enchaineuse);
         imprime_dans_enchaineuse(*enchaineuse, format, ...args);
         ajoute_au_tampon(*enchaineuse, "\r\n");
         message = chaine_depuis_enchaineuse(*enchaineuse);
@@ -302,7 +301,6 @@ envoie_commande_smtp :: fonc (fichier: *Fichier, format: chaine, args: ...eini) 
 crée_corps_message :: fonc (courriel: *Courriel) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     // À FAIRE: entêtes arbitraires
     // À FAIRE: Date

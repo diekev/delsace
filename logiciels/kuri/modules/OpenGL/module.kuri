@@ -91,7 +91,6 @@ vérifie_erreur :: fonc (raison : chaine = "") -> rien
     }
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     ajoute_au_tampon(*enchaineuse, "[OpenGL]");
 
     si raison {

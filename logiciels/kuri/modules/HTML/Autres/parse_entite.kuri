@@ -120,7 +120,6 @@ principale :: fonc ()
     imprime("nombre de symboles : %\n", données.symboles.taille);
 
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
     diffère détruit_tampons(*enchaineuse);
 
     imprime_dans_enchaineuse(*enchaineuse, "taille_max_nom_entité :: %\n", données.taille_max_symbole);

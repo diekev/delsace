@@ -354,7 +354,6 @@ nombre_de_jours_dans_mois :: fonc (mois: z32, année: z32) -> z32
 formatte :: fonc (date: *Date, format: chaine) -> chaine
 {
     enchaineuse: Enchaineuse;
-    initialise_enchaineuse(*enchaineuse);
 
     formatte(date, *enchaineuse, format);
 
