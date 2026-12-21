@@ -1717,5 +1717,48 @@ crée_fichier_polygone :: fonc (chemin: chaine, nombre_de_polygones: z32)
 
     set(schema, sample);
 }
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Creases on invalid geometry
+ * \{ */
+
+crée_test_attributs_points_animés :: fonc (chemin: chaine)
+{
+    metadata: Abc_Output_Archive_Metadata;
+    metadata.application_name = "Jorjala";
+    metadata.fps = 24.0;
+
+    archive := abc_output_archive_create(chemin, *metadata);
+    diffère destroy(archive);
+
+    ts_défaut := default_time_sampling(archive);
+
+    racine := get_top(archive);
+
+    échantillons := [1.0 / metadata.fps];
+    temps_par_cycle := 1.0 / metadata.fps;
+    ts_animation := create_time_sampling(archive, échantillons, temps_par_cycle);
+
+    matrice_objet_point := crée_xform_neutre_pour_objet(racine, "SubD", ts_défaut);
+    points := abc_output_subd_create(matrice_objet_point, "SubDShape", ts_animation);
+    schema := get_schema(points);
+
+    sample := sample_create(schema);
+    diffère destroy(sample);
+
+    positions := [Vec3(0.0, 0.0, 0.0)];
+
+    positions := donne_tableau_pour_échantillon_vide(Vec3);
+    set_positions(sample, positions);
+
+    face_indices := donne_tableau_pour_échantillon_vide(z32);
+    set_face_indices(sample, face_indices);
+
+    face_counts := donne_tableau_pour_échantillon_vide(z32);
+    set_face_counts(sample, face_counts);
+
+    set(schema, sample);
+}
 
 /** \} */
