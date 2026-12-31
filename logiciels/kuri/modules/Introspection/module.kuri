@@ -1,8 +1,10 @@
 // Bibliothèque d'introspection.
 
+importe Algorithmes;
 importe Chaine;
 importe Compilatrice;
 importe Fondation;
+importe Math;
 importe Numérique;
 
 /** Retourne vrai si le type de la rubrique active de l'union correspond au type donné.
@@ -1281,6 +1283,226 @@ est_type_adresse_tableau_noeud_syntaxique :: fonc (infos: *InfoType, info_noeud_
 
     type_tableau := infos comme *InfoTypeTableau;
     retourne est_type_adresse_noeud_syntaxique(type_tableau.type_pointé, info_noeud_base);
+}
+
+/** \} */
+
+/* ------------------------------------------------------------------------- */
+/** \nom Pointeur_Interface
+ * \{ */
+
+#portée_export
+
+Pointeur_Interface :: struct {
+    chemin: chaine;
+    propriétaire: eini;
+    valeur: eini;
+
+    /* Appelé avant que la valeur n'est modifiée. */
+    sur_prémodification_valeur: fonc (pointeur: *Pointeur_Interface);
+    /* Appelé après que la valeur fut modifiée. */
+    sur_modification_valeur: fonc (pointeur: *Pointeur_Interface);
+    /* Appelé à la fin de la modification de la valeur. */
+    sur_postmodification_valeur: fonc (pointeur: *Pointeur_Interface);
+}
+
+crée_pointeur_interface :: fonc (valeur: *$T, chemin: chaine) -> Pointeur_Interface
+{
+    eini_valeur: eini = ---;
+    eini_valeur.données = valeur;
+    eini_valeur.info = info_de(T);
+    retourne donne_pointeur_depuis_eini(eini_valeur, chemin);
+}
+
+donne_pointeur :: fonc (valeur: *$T, chemin: chaine) -> Pointeur_Interface
+{
+    retourne crée_pointeur_interface(valeur, chemin);
+}
+
+définis_valeur :: fonc (pointeur: *Pointeur_Interface, nouvelle_valeur: eini)
+{
+    assert(nouvelle_valeur.info == pointeur.valeur.info);
+    copie_mem_nonsur(src = nouvelle_valeur.données, dst = pointeur.valeur.données, taille = pointeur.valeur.info.taille_en_octet comme z64);
+}
+
+gère_prémodification_valeur :: fonc (pointeur: *Pointeur_Interface)
+{
+    si pointeur.sur_prémodification_valeur {
+        pointeur.sur_prémodification_valeur(pointeur);
+    }
+}
+
+gère_modification_valeur :: fonc (pointeur: *Pointeur_Interface)
+{
+    si pointeur.sur_modification_valeur {
+        pointeur.sur_modification_valeur(pointeur);
+    }
+}
+
+gère_postmodification_valeur :: fonc (pointeur: *Pointeur_Interface)
+{
+    si pointeur.sur_postmodification_valeur {
+        pointeur.sur_postmodification_valeur(pointeur);
+    }
+}
+
+donne_pointeur_valeur :: fonc (pointeur: Pointeur_Interface, $T: type_de_données) -> *T
+{
+    assert(pointeur.valeur.info == info_de(T));
+    retourne pointeur.valeur.données comme *T;
+}
+
+donne_pointeur_depuis_eini :: fonc (propriétaire: eini, chemin: chaine) -> Pointeur_Interface
+{
+    valeur_rubrique: eini;
+    valeur_structure := propriétaire;
+    chemin_courant := chemin;
+
+    boucle {
+        sous_chemin, reste := donne_sous_chaine_jusque(chemin_courant, '.');
+        nom_rubrique, indice := donne_sous_chaine_jusque(sous_chemin, '[');
+
+        valeur_rubrique = trouve_valeur_rubrique(valeur_structure, nom_rubrique);
+        assert(est_valide(valeur_rubrique));
+
+        si indice {
+            assert(valeur_rubrique.info.id == GenreInfoType.TABLEAU_FIXE);
+            info_tableau := valeur_rubrique.info comme *InfoTypeTableauFixe;
+
+            succès_indice, valeur_indice, reste_indice := consomme_nombre_entier(indice);
+            assert(succès_indice);
+            assert(reste_indice == "]");
+
+            assert(valeur_indice >= 0);
+            assert(valeur_indice comme n32 < info_tableau.nombre_éléments);
+
+            valeur_rubrique.données += (info_tableau.type_pointé.taille_en_octet comme z64 * valeur_indice);
+            valeur_rubrique.info = info_tableau.type_pointé;
+        }
+
+        si reste == "" {
+            arrête;
+        }
+
+        valeur_structure = valeur_rubrique;
+        chemin_courant = reste;
+    }
+
+    résultat: Pointeur_Interface;
+    résultat.chemin = chemin;
+    résultat.propriétaire = propriétaire;
+    résultat.valeur = valeur_rubrique;
+    retourne résultat;
+}
+
+donne_info_rubrique_structure :: fonc (pointeur: Pointeur_Interface) -> *InfoTypeRubriqueStructure
+{
+    valeur_structure := pointeur.propriétaire;
+    chemin_courant := pointeur.chemin;
+
+    boucle {
+        sous_chemin, reste := donne_sous_chaine_jusque(chemin_courant, '.');
+        nom_rubrique, indice := donne_sous_chaine_jusque(sous_chemin, '[');
+
+        valeur_rubrique := trouve_valeur_rubrique(valeur_structure, nom_rubrique);
+        assert(est_valide(valeur_rubrique));
+
+        si indice {
+            assert(valeur_rubrique.info.id == GenreInfoType.TABLEAU_FIXE);
+            info_tableau := valeur_rubrique.info comme *InfoTypeTableauFixe;
+
+            succès_indice, valeur_indice, reste_indice := consomme_nombre_entier(indice);
+            assert(succès_indice);
+            assert(reste_indice == "]");
+
+            assert(valeur_indice >= 0);
+            assert(valeur_indice comme n32 < info_tableau.nombre_éléments);
+
+            valeur_rubrique.données += (info_tableau.type_pointé.taille_en_octet comme z64 * valeur_indice);
+            valeur_rubrique.info = info_tableau.type_pointé;
+        }
+
+        si reste == "" {
+            assert(indice == "");
+            retourne trouve_info_rubrique(valeur_structure, nom_rubrique);
+        }
+
+        valeur_structure = valeur_rubrique;
+        chemin_courant = reste;
+    }
+
+    retourne nul;
+}
+
+Sous_Type_Propriété :: énum {
+    AUCUN;
+    PIXEL;
+    POURCENTAGE;
+}
+
+donne_sous_type_propriété :: fonc (pointeur: Pointeur_Interface) -> Sous_Type_Propriété
+{
+    rubrique := donne_info_rubrique_structure(pointeur);
+    si rubrique {
+        pour rubrique.annotations {
+            si it.nom == "Pixel" {
+                retourne Sous_Type_Propriété.PIXEL;
+            }
+            si it.nom == "Pourcentage" {
+                retourne Sous_Type_Propriété.POURCENTAGE;
+            }
+        }
+    }
+    retourne Sous_Type_Propriété.AUCUN; 
+}
+
+donne_registre_valeur_réelle :: fonc (pointeur: Pointeur_Interface) -> (valeur_min: r32, valeur_max: r32)
+{
+    valeur_min = infinité_négative(r32);
+    valeur_max = infinité_positive(r32);
+
+    rubrique := donne_info_rubrique_structure(pointeur);
+    si rubrique {
+        pour rubrique.annotations {
+            si it.nom == "min" {
+                valeur_min = tente extrait_r32(it.valeur) piège err {
+                    imprimeln("Impossible d'extraire la valeur minimale pour '%' : %", pointeur.chemin, err);
+                    retourne valeur_min, valeur_max;
+                };
+            }
+            si it.nom == "max" {
+                valeur_max = tente extrait_r32(it.valeur) piège err {
+                    imprimeln("Impossible d'extraire la valeur minimale pour '%' : %", pointeur.chemin, err);
+                    retourne valeur_min, valeur_max;
+                };
+            }
+        }
+    }
+
+    si valeur_min > valeur_max {
+        imprimeln("La valeur minimale pour '%' est supérieure à sa valeur maximale.", pointeur.chemin);
+        permute(*valeur_min, *valeur_max);
+    }
+
+    si valeur_min == infinité_négative(r32) || valeur_max == infinité_positive(r32) {
+        sous_type := donne_sous_type_propriété(pointeur);
+
+        si sous_type == Sous_Type_Propriété.POURCENTAGE {
+            si valeur_min == infinité_négative(r32) {
+                valeur_min = 0.0;
+            }
+            si valeur_max == infinité_positive(r32) {
+                valeur_max = 1.0;
+            }
+        }
+        sinon si sous_type == Sous_Type_Propriété.PIXEL {
+            si valeur_min == infinité_négative(r32) {
+                valeur_min = 0.0;
+            }
+        }
+    }
+
+    retourne valeur_min, valeur_max;
 }
 
 /** \} */
